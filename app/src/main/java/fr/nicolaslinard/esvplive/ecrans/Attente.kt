@@ -13,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,10 +34,12 @@ import fr.nicolaslinard.esvplive.R
 import fr.nicolaslinard.esvplive.ui.Forme
 import fr.nicolaslinard.esvplive.ui.Genre
 import fr.nicolaslinard.esvplive.ui.Levier
+import fr.nicolaslinard.esvplive.ui.MotsEntiers
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.Volets
 import fr.nicolaslinard.esvplive.ui.affiche
 import fr.nicolaslinard.esvplive.ui.courant
+import fr.nicolaslinard.esvplive.ui.mini
 
 /** Pourquoi le participant ne peut pas (encore) voter. */
 enum class Message(@param:StringRes val titre: Int, @param:StringRes val texte: Int) {
@@ -55,16 +54,16 @@ enum class Message(@param:StringRes val titre: Int, @param:StringRes val texte: 
 fun Attente(message: Message, code: String, accueil: () -> Unit, reessayer: () -> Unit) {
     val cherche = message == Message.RECHERCHE || message == Message.LENTE
     @Composable
-    fun Texte(m: Modifier) = Column(m.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        Text(stringResource(message.titre), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = affiche(30.sp, 800), textAlign = TextAlign.Center)
+    fun Texte(m: Modifier) = Column(m, Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        Text(stringResource(message.titre), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = affiche(30.sp, 800), autoSize = MotsEntiers(30.sp), textAlign = TextAlign.Center)
         // Format positionnel : un texte sans code l'ignore.
-        Text(stringResource(message.texte, code), Modifier.widthIn(max = 520.dp), style = courant(18.sp), textAlign = TextAlign.Center)
+        Text(stringResource(message.texte, code), style = courant(18.sp), textAlign = TextAlign.Center)
         if (message == Message.ECHEC) Levier(stringResource(R.string.reessayer), reessayer, Modifier.fillMaxWidth(), Genre.LAITON)
         if (message != Message.RECHERCHE) Levier(stringResource(R.string.vote_accueil), accueil, Modifier.fillMaxWidth(), if (message == Message.ECHEC) Genre.NORMAL else Genre.LAITON)
     }
     Volets(premier = { Rouages(cherche, Modifier.fillMaxSize()) }, second = { Texte(Modifier.fillMaxSize()) }) { forme ->
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            if (forme != Forme.PETIT) Rouages(cherche, Modifier.weight(1f, false).heightIn(max = 260.dp).aspectRatio(1f))
+            if (forme != Forme.PETIT) Rouages(cherche, Modifier.weight(1f, false).mini(80.dp).heightIn(max = 260.dp).aspectRatio(1f))
             Texte(Modifier.weight(if (forme == Forme.PETIT) 1f else 1.4f, false).fillMaxWidth())
         }
     }

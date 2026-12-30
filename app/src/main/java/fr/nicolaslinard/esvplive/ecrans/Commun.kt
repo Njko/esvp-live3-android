@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import fr.nicolaslinard.esvplive.R
 import fr.nicolaslinard.esvplive.session.Outil
@@ -62,13 +63,13 @@ fun mesures(session: Session): List<Mesure> = session.totaux.map { (cle, n) ->
 
 /** Ce qui empêche la session de bien marcher. Lu par TalkBack dès que le texte change. */
 @Composable
-fun Alerte(texte: String, modifier: Modifier = Modifier) = Row(
+fun Alerte(texte: String, modifier: Modifier = Modifier, taille: TextUnit = 16.sp) = Row(
     modifier.fillMaxWidth().background(Rouage.signalDoux).drawBehind { drawRect(Rouage.signal, size = Size(4.dp.toPx(), size.height)) }
         .padding(16.dp, 8.dp).semantics { liveRegion = LiveRegionMode.Assertive },
     Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
 ) {
     Text("!", style = affiche(22.sp, 800), color = Rouage.signal)
-    Text(texte, style = courant(16.sp))
+    Text(texte, style = courant(taille))
 }
 
 /** ESVP : part du groupe. Mood Swing : la note la plus choisie, pour que dix colonnes restent comparables. */

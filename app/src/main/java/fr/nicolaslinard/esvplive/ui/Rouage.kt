@@ -180,7 +180,7 @@ fun Levier(
             Icon(painterResource(icone), null, Modifier.size(20.dp), tint = encre)
             Spacer(Modifier.width(10.dp))
         }
-        Text(texte.uppercase(), color = encre, style = affiche(taille).copy(letterSpacing = 0.06.em), textAlign = TextAlign.Center, maxLines = 2)
+        Text(texte.uppercase(), color = encre, style = affiche(taille).copy(letterSpacing = 0.06.em), textAlign = TextAlign.Center, maxLines = 2, autoSize = MotsEntiers(taille))
     }
 }
 
@@ -189,10 +189,10 @@ fun BoutonIcone(@DrawableRes icone: Int, description: String, action: () -> Unit
     IconButton(action, modifier.size(48.dp)) { Icon(painterResource(icone), description, tint = teinte) }
 }
 
-/** Petite légende technique, en capitales. */
+/** Petite légende technique, en capitales. Seul un nom de session très long est abrégé. */
 @Composable
-fun Cote(texte: String, modifier: Modifier = Modifier, couleur: Color = Rouage.encreDouce, taille: TextUnit = 12.sp) =
-    Text(texte.uppercase(), modifier, couleur, style = machine(taille), maxLines = 1, overflow = TextOverflow.Ellipsis)
+fun Cote(texte: String, modifier: Modifier = Modifier, couleur: Color = Rouage.encreDouce, taille: TextUnit = 12.sp, lignes: Int = 3) =
+    Text(texte.uppercase(), modifier, couleur, style = machine(taille), maxLines = lignes, overflow = TextOverflow.Ellipsis)
 
 /** Taille de texte qui suit la place disponible, sans dépendre du réglage de police : affichage à distance. */
 @Composable

@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,6 +50,7 @@ import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.Volets
 import fr.nicolaslinard.esvplive.ui.affiche
 import fr.nicolaslinard.esvplive.ui.courant
+import fr.nicolaslinard.esvplive.ui.LocalVolet
 import fr.nicolaslinard.esvplive.ui.creux
 
 /** Un nom, un bouton. Le reste est à savoir avant de créer. [creer] rend faux si l'appareil n'a pas pu enregistrer. */
@@ -67,7 +66,7 @@ fun Creation(outil: Outil, retour: () -> Unit, creer: (String) -> Boolean) {
     }
     @Composable
     fun Formulaire(m: Modifier) = Column(m, Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (LocalVolet.current.height >= 230.dp) Row(verticalAlignment = Alignment.CenterVertically) {
             BoutonIcone(R.drawable.ic_retour, stringResource(R.string.retour), retour, Modifier.offset(x = (-12).dp))
             Column {
                 Cote(stringResource(nomOutil(outil)))
@@ -78,15 +77,14 @@ fun Creation(outil: Outil, retour: () -> Unit, creer: (String) -> Boolean) {
         erreur?.let { Text(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Assertive }, color = Rouage.signal, style = courant(16.sp, FontWeight.Bold)) }
         Levier(stringResource(R.string.creation_bouton), ::valider, Modifier.fillMaxWidth().heightIn(min = 56.dp), Genre.LAITON, taille = 20.sp)
     }
-    // Clavier ouvert dans une petite fenêtre : le formulaire défile plutôt que d'être coupé.
+    // Clavier ouvert et peu de place : il ne reste que le formulaire, et sans son titre s'il le faut.
     Volets(
-        premier = { Formulaire(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) },
-        second = { forme -> Savoir(Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp)) },
+        premier = { Formulaire(Modifier.fillMaxSize()) },
+        second = { forme -> if (!serre()) Savoir(Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp)) },
     ) { forme ->
-        if (forme == Forme.PETIT) Formulaire(Modifier.fillMaxSize().verticalScroll(rememberScrollState()))
-        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.fillMaxSize(), Arrangement.spacedBy(24.dp)) {
             Formulaire(Modifier.fillMaxWidth())
-            Savoir(Modifier.fillMaxWidth())
+            if (forme != Forme.PETIT && !serre()) Savoir(Modifier.fillMaxWidth())
         }
     }
     LaunchedEffect(Unit) { entree.requestFocus() }

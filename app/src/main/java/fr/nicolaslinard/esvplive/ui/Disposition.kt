@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.min
@@ -43,6 +44,9 @@ import kotlinx.coroutines.flow.map
 data class Pli(val vertical: Boolean, val demiOuvert: Boolean, val debut: Dp, val fin: Dp)
 
 val LocalPli = compositionLocalOf<Pli?> { null }
+
+/** Place utile du volet : barres système, clavier, encoches et marges déduits. */
+val LocalVolet = compositionLocalOf { DpSize.Zero }
 
 @Composable
 fun suivrePli(activite: Activity): Pli? {
@@ -116,7 +120,11 @@ fun Volets(
     @Composable
     fun Volet(cotes: WindowInsetsSides, taille: Modifier, premier: Boolean?, contenu: @Composable (Forme) -> Unit) =
         Box(taille.charniere(premier).windowInsetsPadding(WindowInsets.safeDrawing.only(cotes)).padding(PaddingValues(marge, 8.dp))) {
-            CompositionLocalProvider(LocalDensity provides agrandie) { contenu(forme) }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                CompositionLocalProvider(LocalDensity provides agrandie, LocalVolet provides DpSize(maxWidth, maxHeight)) {
+                    Box(Modifier.fillMaxSize().tenir()) { contenu(forme) }
+                }
+            }
         }
     when (forme) {
         Forme.UNE, Forme.PETIT -> Volet(WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical, Modifier.fillMaxSize(), null, seul)

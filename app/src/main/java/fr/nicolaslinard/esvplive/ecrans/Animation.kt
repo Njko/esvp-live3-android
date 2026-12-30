@@ -71,11 +71,15 @@ import fr.nicolaslinard.esvplive.ui.Genre
 import fr.nicolaslinard.esvplive.ui.Levier
 import fr.nicolaslinard.esvplive.ui.Manometre
 import fr.nicolaslinard.esvplive.ui.Roue
+import fr.nicolaslinard.esvplive.ui.LocalVolet
+import fr.nicolaslinard.esvplive.ui.MotsEntiers
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.Volets
 import fr.nicolaslinard.esvplive.ui.affiche
 import fr.nicolaslinard.esvplive.ui.courant
 import fr.nicolaslinard.esvplive.ui.creux
+import fr.nicolaslinard.esvplive.ui.mini
+import fr.nicolaslinard.esvplive.ui.tenir
 import fr.nicolaslinard.esvplive.ui.enSp
 import fr.nicolaslinard.esvplive.ui.machine
 import kotlin.math.hypot
@@ -102,27 +106,28 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
         premier = { forme ->
             // Posé sur la table : ce volet se dresse face à l'animateur et à ses voisins. Il ne montre les résultats que
             // sur décision ; pour un groupe assis en face, c'est l'écran externe (« Face au groupe ») qui sert.
-            if (forme == Forme.TABLE) FaceAuGroupe(v, v.montres, Modifier.fillMaxSize())
+            if (forme == Forme.TABLE) FaceAuGroupe(v, v.montres, Modifier.fillMaxSize().mini(180.dp))
             else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
                 BarreSession(v, a, complete = false)
-                Invitation(v, a, Genre.NORMAL, Modifier.weight(1f))
+                Invitation(v, a, Genre.NORMAL, Modifier.weight(1f).mini(170.dp))
             }
         },
         second = { forme ->
             if (forme == Forme.TABLE) Commandes(v, a)
             else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+                val serree = v.alerte != null && LocalVolet.current.height < 330.dp // l'alerte prend la place des compteurs
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Compteurs(v, Modifier.weight(1f))
+                    if (serree) Alerte(v.alerte.orEmpty(), Modifier.weight(1f), 14.sp) else Compteurs(v, Modifier.weight(1f))
                     Outils(v, a)
                 }
-                v.alerte?.let { Alerte(it) }
+                if (v.alerte != null && !serree) Alerte(v.alerte)
                 Resultats(v, a, Modifier.weight(1f))
             }
         },
     ) { forme ->
         if (forme == Forme.PETIT) return@Volets Column(Modifier.fillMaxSize()) {
             v.alerte?.let { Alerte(it) }
-            FaceAuGroupe(v, v.montres, Modifier.weight(1f))
+            FaceAuGroupe(v, v.montres, Modifier.weight(1f).mini(180.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { // sur une ligne, la fin serait coupée
                     val votes = v.session.totaux.total
@@ -138,7 +143,7 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
             BarreSession(v, a, complete = true)
             v.alerte?.let { Alerte(it) }
             Onglets(pages.currentPage) { portee.launch { pages.animateScrollToPage(it) } }
-            HorizontalPager(pages, Modifier.weight(1f), pageSpacing = 16.dp, beyondViewportPageCount = 1) {
+            HorizontalPager(pages, Modifier.weight(1f).mini { maxOf(240.dp.roundToPx(), quatreLignes() + 72.dp.roundToPx()) }, pageSpacing = 16.dp, beyondViewportPageCount = 1) {
                 if (it == 0) Invitation(v, a, Genre.LAITON, Modifier.fillMaxSize()) else Resultats(v, a, Modifier.fillMaxSize())
             }
             Compteurs(v, Modifier.align(Alignment.CenterHorizontally))
@@ -175,7 +180,7 @@ private fun Onglets(actif: Int, aller: (Int) -> Unit) = Row(Modifier.fillMaxWidt
 @Composable
 private fun Compteurs(v: VueAnimation, modifier: Modifier = Modifier) {
     val votes = v.session.totaux.total
-    Cote(pluralStringResource(R.plurals.n_votes, votes, votes) + " · " + pluralStringResource(R.plurals.n_relies, v.relies, v.relies), modifier)
+    Cote(pluralStringResource(R.plurals.n_votes, votes, votes) + " · " + pluralStringResource(R.plurals.n_relies, v.relies, v.relies), modifier, lignes = 6)
 }
 
 /** QR code aussi grand que la place le permet, code, et de quoi envoyer le lien. */
@@ -187,34 +192,40 @@ private fun Invitation(v: VueAnimation, a: ActionsAnimation, genre: Genre, modif
     @Composable
     fun Details(m: Modifier) = Column(m, Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         CodeSession(v.session.code, Modifier.fillMaxWidth())
-        Text(stringResource(R.string.consigne, Adresses.SITE_AFFICHE), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
+        Text(stringResource(R.string.consigne, Adresses.SITE_AFFICHE), color = Rouage.encreDouce, style = courant(16.sp), autoSize = MotsEntiers(16.sp), textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Levier(stringResource(R.string.partager), a.partager, Modifier.weight(1f), genre, R.drawable.ic_partager.takeUnless { etroit })
+            if (etroit) BoutonIcone(R.drawable.ic_partager, stringResource(R.string.partager), a.partager)
+            else Levier(stringResource(R.string.partager), a.partager, Modifier.weight(1f), genre, R.drawable.ic_partager)
             BoutonIcone(R.drawable.ic_copier, stringResource(R.string.copier), a.copier)
         }
     }
     if (large) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
-        Details(Modifier.weight(1f))
-    } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.weight(1f, false))
+        Details(Modifier.weight(1f).fillMaxHeight().tenir())
+    } else Column(Modifier.fillMaxSize().tenir(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+        CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.weight(1f, false).mini(150.dp))
         Details(Modifier)
     }
 }
 
 /** Le code remplit la largeur : on doit le lire du fond de la salle. */
 @Composable
-fun CodeSession(code: String, modifier: Modifier = Modifier) = BoxWithConstraints(modifier) {
+fun CodeSession(code: String, modifier: Modifier = Modifier) = BoxWithConstraints(modifier.mini { l -> ((l * .22f).coerceAtMost(96.dp.toPx()) * 1.35f).toInt() }) {
     val taille = (maxWidth * .22f).coerceAtMost(96.dp)
     Text(code, Modifier.fillMaxWidth(), style = machine(taille.enSp(), 0.sp), textAlign = TextAlign.Center, maxLines = 1, softWrap = false, color = Rouage.laiton)
 }
 
+/** Hauteur des quatre profils et de leurs nombres, avec leurs intervalles. */
+private fun Density.quatreLignes() = (24.sp.toPx() * 1.35f * 4).toInt() + 12.dp.roundToPx()
+
 /** Masqués, les résultats laissent place à la roue des votes ; un appui les révèle. */
 @Composable
 private fun Resultats(v: VueAnimation, a: ActionsAnimation, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(8.dp)) {
-    Iris(v.montres, Modifier.weight(1f)) { montres ->
-        if (montres) Releve(v, Modifier.fillMaxSize()) else Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
-            RoueDesVotes(v, Modifier.weight(1f, false).heightIn(max = 320.dp))
+    // Quatre lignes de texte pour les profils ; sinon un instrument et sa légende.
+    val barres = v.montres && v.session.outil == Outil.ESVP
+    Iris(v.montres, Modifier.weight(1f).mini { if (barres) quatreLignes() else 100.dp.roundToPx() + 40.sp.roundToPx() }) { montres ->
+        if (montres) Releve(v, Modifier.fillMaxSize()) else Column(Modifier.fillMaxSize().tenir(), Arrangement.Center, Alignment.CenterHorizontally) {
+            RoueDesVotes(v, Modifier.weight(1f, false).mini(72.dp).heightIn(max = 320.dp))
             Text(stringResource(R.string.prets), style = affiche(24.sp), modifier = Modifier.padding(top = 8.dp))
             Text(stringResource(R.string.prets_texte), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
         }
@@ -263,7 +274,14 @@ private fun Releve(v: VueAnimation, modifier: Modifier) = BoxWithConstraints(mod
         Courbe(s.historique, v.maintenant, stringResource(R.string.humeur_courbe_lue, note(premiere),
             android.text.format.DateFormat.getTimeFormat(androidx.compose.ui.platform.LocalContext.current).format(java.util.Date(s.historique.first().t)), note(moyenne(s.totaux) ?: 0.0)), note, m)
     }
-    if (basse) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
+    // Trop étroit pour deux moitiés : les dix colonnes prennent toute la largeur.
+    if (basse && maxWidth < 360.dp) Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
+            Moyenne(s, Modifier.fillMaxHeight())
+            Evolution(Modifier.weight(1f).fillMaxHeight())
+        }
+        Colonnes(mesures(s), reference(s), Modifier.weight(1f).fillMaxWidth())
+    } else if (basse) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
         Moyenne(s, Modifier.fillMaxHeight().weight(1f, false))
         Column(Modifier.weight(1.2f), Arrangement.spacedBy(8.dp)) {
             Colonnes(mesures(s), reference(s), Modifier.weight(1f))
@@ -282,7 +300,7 @@ private fun Commandes(v: VueAnimation, a: ActionsAnimation) = Column(Modifier.fi
     BarreSession(v, a, complete = true)
     v.alerte?.let { Alerte(it) }
     Row(Modifier.weight(1f), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        RoueDesVotes(v, Modifier.weight(1f))
+        RoueDesVotes(v, Modifier.weight(1f).mini(96.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             Text(stringResource(if (v.montres) R.string.resultats else R.string.prets), style = affiche(24.sp))
             Text(pluralStringResource(R.plurals.n_relies, v.relies, v.relies), color = Rouage.encreDouce, style = courant(16.sp))
@@ -323,7 +341,7 @@ private fun Revelation(s: Session) = BoxWithConstraints(Modifier.fillMaxSize()) 
     val hauteurCadran = maxHeight * .58f
     if (s.outil == Outil.ESVP) return@BoxWithConstraints if (maxWidth > maxHeight * 1.2f) Colonnes(mesures(s), reference(s), Modifier.fillMaxSize(), grand = true)
     else Barres(mesures(s), reference(s), Modifier.fillMaxSize(), grand = true)
-    if (maxWidth > maxHeight * 1.05f) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+    if (maxWidth > maxHeight * 1.05f && maxWidth >= 480.dp) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         Moyenne(s, Modifier.fillMaxHeight().weight(1f, false))
         Colonnes(mesures(s), reference(s), Modifier.weight(1f).fillMaxHeight(.8f))
     } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {

@@ -185,7 +185,7 @@ fun Barres(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier,
         val echelle = LocalDensity.current.fontScale
         // Assez haut : le nom au-dessus de la barre. Sinon tout sur une ligne.
         val empile = maxHeight / mesures.size >= 76.dp * echelle && maxWidth < 520.dp
-        Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (empile) 12.dp else 8.dp, Alignment.CenterVertically)) {
+        Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (empile) 12.dp else 4.dp, Alignment.CenterVertically)) {
             for (m in mesures) {
                 val part = part(m, reference)
                 val ligne = Modifier.weight(1f, false).clearAndSetSemantics { contentDescription = m.lue }
@@ -198,7 +198,7 @@ fun Barres(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier,
                 } else Row(ligne.heightIn(max = 64.dp * echelle), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                     Text(m.libelle, Modifier.width(104.dp * echelle), style = affiche(20.sp, 600), maxLines = 1)
                     Piste(part, Modifier.weight(1f).fillMaxHeight())
-                    Text("${m.nombre}", Modifier.widthIn(min = 32.dp), style = affiche(28.sp), textAlign = TextAlign.End)
+                    Text("${m.nombre}", Modifier.widthIn(min = 32.dp), style = affiche(24.sp), textAlign = TextAlign.End)
                 }
             }
         }

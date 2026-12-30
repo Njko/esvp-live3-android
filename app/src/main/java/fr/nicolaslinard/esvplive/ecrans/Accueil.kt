@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.nicolaslinard.esvplive.R
@@ -52,7 +52,10 @@ import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.Volets
 import fr.nicolaslinard.esvplive.ui.affiche
 import fr.nicolaslinard.esvplive.ui.courant
+import fr.nicolaslinard.esvplive.ui.LocalVolet
+import fr.nicolaslinard.esvplive.ui.MotsEntiers
 import fr.nicolaslinard.esvplive.ui.creux
+import fr.nicolaslinard.esvplive.ui.enSp
 import fr.nicolaslinard.esvplive.ui.machine
 import fr.nicolaslinard.esvplive.ui.plaque
 
@@ -66,26 +69,22 @@ class ActionsAccueil(
 fun Accueil(saisie: String, erreur: Boolean, sessions: List<String>, a: ActionsAccueil) {
     Volets(
         premier = { forme ->
-            Serrable { serre ->
-                Column(Modifier.fillMaxSize()) {
+            val serre = serre()
+            Column(Modifier.fillMaxSize()) {
                     if (!serre) Marque(a)
-                    if (!serre && forme != Forme.TABLE) {
+                    if (!serre && forme != Forme.TABLE && !(erreur && LocalVolet.current.height < 330.dp)) {
                         Spacer(Modifier.weight(1f))
                         Titre(Modifier)
                     }
                     if (!serre) Spacer(Modifier.weight(1f))
                     Rejoindre(saisie, erreur, serre, a)
                     if (!serre) Spacer(Modifier.weight(1f))
-                }
             }
         },
-        second = { forme ->
-            Serrable { serre ->
-                if (!serre) Animer(sessions, a, Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp))
-            }
-        },
+        second = { forme -> if (!serre()) Animer(sessions, a, Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp)) },
     ) { forme ->
-        Serrable { serre -> Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (forme == Forme.PETIT) 4.dp else 12.dp)) {
+        val serre = serre()
+        Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (forme == Forme.PETIT) 4.dp else 12.dp)) {
             if (forme == Forme.PETIT) {
                 Rejoindre(saisie, erreur, serre, a)
                 if (!serre) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
@@ -94,19 +93,19 @@ fun Accueil(saisie: String, erreur: Boolean, sessions: List<String>, a: ActionsA
             } else {
                 if (!serre) {
                     Marque(a)
-                    Titre(Modifier.weight(.55f))
+                    Titre(Modifier.weight(.4f))
                 }
                 Rejoindre(saisie, erreur, serre, a)
                 if (!serre) Animer(sessions, a, Modifier.weight(1f))
             }
-        } }
+        }
     }
 }
 
 /** Clavier ouvert et peu de place : il ne reste que le champ du code, jamais recréé pour garder la saisie. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Serrable(contenu: @Composable (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { contenu(WindowInsets.isImeVisible && maxHeight < 440.dp) }
+internal fun serre() = WindowInsets.isImeVisible && LocalVolet.current.height < 440.dp
 
 @Composable
 private fun Marque(a: ActionsAccueil) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -117,7 +116,8 @@ private fun Marque(a: ActionsAccueil) = Row(Modifier.fillMaxWidth(), verticalAli
 
 @Composable
 private fun Titre(modifier: Modifier) = Box(modifier, contentAlignment = Alignment.CenterStart) {
-    Text(stringResource(R.string.accueil_titre).uppercase(), style = affiche(36.sp, 800))
+    val taille = if (LocalVolet.current.height < 330.dp) 26.sp else 36.sp
+    Text(stringResource(R.string.accueil_titre).uppercase(), style = affiche(taille, 800), autoSize = MotsEntiers(taille))
 }
 
 @Composable
@@ -132,6 +132,7 @@ private fun Rejoindre(saisie: String, erreur: Boolean, serre: Boolean, a: Action
 @Composable
 private fun ChampCode(saisie: String, erreur: Boolean, saisir: (String) -> Unit) {
     val description = stringResource(R.string.rejoindre_code)
+    val taille = with(LocalDensity.current) { 26.sp.toDp() }.coerceAtMost(40.dp).enSp() // les cases ne grandissent pas
     BasicTextField(
         saisie, { saisir(it.uppercase().filter { c -> c in 'A'..'Z' || c in '0'..'9' }.take(6)) },
         Modifier.fillMaxWidth().semantics { contentDescription = description },
@@ -142,7 +143,7 @@ private fun ChampCode(saisie: String, erreur: Boolean, saisir: (String) -> Unit)
                 repeat(6) { i ->
                     val bord = when { erreur -> Rouage.signal; i == saisie.length -> Rouage.laiton; else -> Rouage.traitFort }
                     Box(Modifier.weight(1f).height(56.dp).creux().border(2.dp, bord, RoundedCornerShape(4.dp)), Alignment.Center) {
-                        Text(saisie.getOrNull(i)?.toString().orEmpty(), style = machine(26.sp, 0.sp))
+                        Text(saisie.getOrNull(i)?.toString().orEmpty(), style = machine(taille, 0.sp))
                     }
                 }
             }

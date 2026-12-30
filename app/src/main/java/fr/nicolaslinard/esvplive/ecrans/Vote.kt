@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.nicolaslinard.esvplive.R
@@ -42,10 +42,13 @@ import fr.nicolaslinard.esvplive.session.Profil
 import fr.nicolaslinard.esvplive.ui.Cote
 import fr.nicolaslinard.esvplive.ui.Forme
 import fr.nicolaslinard.esvplive.ui.Manometre
+import fr.nicolaslinard.esvplive.ui.LocalVolet
+import fr.nicolaslinard.esvplive.ui.MotsEntiers
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.Volets
 import fr.nicolaslinard.esvplive.ui.affiche
 import fr.nicolaslinard.esvplive.ui.courant
+import fr.nicolaslinard.esvplive.ui.mini
 import fr.nicolaslinard.esvplive.ui.plaque
 import java.text.DateFormat
 import java.util.Date
@@ -56,21 +59,22 @@ fun Vote(profil: Profil, statut: Statut, lente: Boolean, voter: (String) -> Unit
     val choix = profil.envoye?.choix
     val humeur = profil.outil == Outil.HUMEUR
     @Composable
-    fun Choix(forme: Forme, m: Modifier) = if (humeur) Notes(choix, m, voter) else Profils(choix, m, forme, voter)
+    fun Choix(forme: Forme, m: Modifier) = if (humeur) Notes(choix, m, forme, voter) else Profils(choix, m, forme, voter)
     Volets(
         premier = { forme ->
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val volet = LocalVolet.current
                 // Volet bas (paysage, demi-pli) : cadran et question côte à côte. Volet haut : l'un sous l'autre.
-                if (humeur && maxWidth > maxHeight * .9f) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+                // Trop étroit et bas : pas de cadran, la touche choisie suffit.
+                val cadran = humeur && (volet.width >= 340.dp || volet.height >= 340.dp)
+                if (cadran && volet.width > volet.height * .9f) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                     Cadran(choix, Modifier.weight(1f))
                     Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) { Question(profil, 26); Etat(profil, statut, lente); Anonymat() }
                 } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-                    if (humeur) Cadran(choix, Modifier.weight(1f, false).align(Alignment.CenterHorizontally))
-                    Question(profil, if (forme == Forme.TABLE) 34 else 40)
+                    if (cadran) Cadran(choix, Modifier.weight(1f, false).align(Alignment.CenterHorizontally))
+                    Question(profil, if (volet.height < 330.dp) 26 else if (forme == Forme.TABLE) 34 else 40)
                     Etat(profil, statut, lente)
                     Anonymat()
                 }
-            }
         },
         second = { forme -> Choix(forme, Modifier.fillMaxSize()) },
     ) { forme ->
@@ -86,8 +90,8 @@ fun Vote(profil: Profil, statut: Statut, lente: Boolean, voter: (String) -> Unit
 
 @Composable
 private fun Question(profil: Profil, taille: Int) = Column {
-    Cote(profil.nom)
-    Text(stringResource(if (profil.outil == Outil.ESVP) R.string.esvp_question else R.string.humeur_question).uppercase(), style = affiche(taille.sp, 800))
+    Cote(profil.nom, lignes = 1)
+    Text(stringResource(if (profil.outil == Outil.ESVP) R.string.esvp_question else R.string.humeur_question).uppercase(), style = affiche(taille.sp, 800), autoSize = MotsEntiers(taille.sp))
 }
 
 @Composable
@@ -117,7 +121,7 @@ private fun Etat(profil: Profil, statut: Statut, lente: Boolean) {
 
 @Composable
 private fun Cadran(choix: String?, modifier: Modifier) =
-    Manometre(choix?.toDouble(), choix ?: "–", stringResource(R.string.vote_choix) + (choix?.let { " : $it / 10" } ?: ""), modifier)
+    Manometre(choix?.toDouble(), choix ?: "–", stringResource(R.string.vote_choix) + (choix?.let { " : $it / 10" } ?: ""), modifier.mini(110.dp))
 
 @Composable
 private fun Profils(choix: String?, modifier: Modifier, forme: Forme, voter: (String) -> Unit) {
@@ -126,29 +130,30 @@ private fun Profils(choix: String?, modifier: Modifier, forme: Forme, voter: (St
     Column(modifier, Arrangement.spacedBy(8.dp)) {
         for (rang in PROFILS.chunked(colonnes)) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             for (p in rang) Column(
-                Modifier.weight(1f).fillMaxHeight().plaque(p == choix).clip(RoundedCornerShape(4.dp))
+                Modifier.weight(1f).heightIn(min = 48.dp).fillMaxHeight().plaque(p == choix).clip(RoundedCornerShape(4.dp))
                     .selectable(p == choix, role = Role.RadioButton) { haptique.performHapticFeedback(HapticFeedbackType.Confirm); voter(p) }
-                    .padding(24.dp, 6.dp),
+                    .padding(if (LocalVolet.current.width < 340.dp) 12.dp else 24.dp, 6.dp),
                 Arrangement.Center,
             ) {
-                Text(stringResource(nomProfil(p)), style = affiche(if (forme == Forme.PETIT) 22.sp else 28.sp), color = if (p == choix) Rouage.laiton else Rouage.encre)
-                if (forme != Forme.PETIT) Text(stringResource(phraseProfil(p)), color = if (p == choix) Rouage.encre else Rouage.encreDouce, style = courant(16.sp))
+                val taille = if (forme == Forme.PETIT) 22.sp else 28.sp
+                Text(stringResource(nomProfil(p)), autoSize = MotsEntiers(taille), style = affiche(taille), color = if (p == choix) Rouage.laiton else Rouage.encre)
+                if (forme != Forme.PETIT) Text(stringResource(phraseProfil(p)), color = if (p == choix) Rouage.encre else Rouage.encreDouce, style = courant(16.sp), autoSize = MotsEntiers(16.sp))
             }
         }
     }
 }
 
 @Composable
-private fun Notes(choix: String?, modifier: Modifier, voter: (String) -> Unit) {
+private fun Notes(choix: String?, modifier: Modifier, forme: Forme, voter: (String) -> Unit) {
     val haptique = LocalHapticFeedback.current
-    BoxWithConstraints(modifier) {
-      val parRang = if (maxHeight > maxWidth * 1.4f) 2 else 5 // volet étroit et haut : cinq rangs de deux
-      Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
+      val volet = LocalVolet.current
+      val parRang = if (forme != Forme.UNE && volet.height > volet.width * 1.4f) 2 else 5 // volet étroit et haut : cinq rangs de deux
+      Column(modifier, Arrangement.spacedBy(8.dp)) {
         for (rang in NIVEAUX.chunked(parRang)) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             for (n in rang) {
                 val pris = n == choix
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(if (pris) Rouage.laiton else Rouage.releve)
+                    Modifier.weight(1f).heightIn(min = 48.dp).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(if (pris) Rouage.laiton else Rouage.releve)
                         .border(2.dp, if (pris) Rouage.laiton else Rouage.traitFort, RoundedCornerShape(2.dp))
                         .selectable(pris, role = Role.RadioButton) { haptique.performHapticFeedback(HapticFeedbackType.Confirm); voter(n) },
                     Alignment.Center,
@@ -156,9 +161,8 @@ private fun Notes(choix: String?, modifier: Modifier, voter: (String) -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-            Text("1 : ${stringResource(R.string.humeur_bas)}", color = Rouage.encreDouce, style = courant(16.sp))
-            Text("10 : ${stringResource(R.string.humeur_haut)}", color = Rouage.encreDouce, style = courant(16.sp))
+            Text("1 : ${stringResource(R.string.humeur_bas)}", Modifier.weight(1f), color = Rouage.encreDouce, style = courant(16.sp))
+            Text("10 : ${stringResource(R.string.humeur_haut)}", Modifier.weight(1f), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.End)
         }
       }
-    }
 }
