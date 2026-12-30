@@ -1,4 +1,4 @@
-package io.github.njko.esvplive
+package fr.nicolaslinard.esvplive
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog

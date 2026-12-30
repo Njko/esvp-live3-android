@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { _android, chromium } from "playwright";
 
 const SITE = "https://njko.github.io/esvp-live3/";
-const APP = "io.github.njko.esvplive";
+const APP = "fr.nicolaslinard.esvplive";
 const LIAISON_MS = 90_000;
 
 const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });

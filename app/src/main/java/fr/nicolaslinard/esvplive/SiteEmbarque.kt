@@ -1,4 +1,4 @@
-package io.github.njko.esvplive
+package fr.nicolaslinard.esvplive
 
 import android.content.res.AssetManager
 import android.webkit.ServiceWorkerClient

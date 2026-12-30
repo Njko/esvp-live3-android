@@ -21,7 +21,7 @@ Pour relier les appareils entre eux, l'app contacte des services techniques. Com
 | Service | Rôle | Ce qu'il voit |
 | --- | --- | --- |
 | Relais Nostr publics : relay.primal.net, relay.nostr.net, relay.snort.social, nostr-pub.wellorder.net, relay.ditto.pub | Mettre en relation les appareils d'une même session | Adresse IP, messages de mise en relation chiffrés |
-| Serveurs STUN publics : stun, stun.cloudflare.com | Trouver un chemin direct entre deux appareils | Adresse IP |
+| Serveurs STUN publics de Google (stun.l.google.com) et de Cloudflare (stun.cloudflare.com) | Trouver un chemin direct entre deux appareils | Adresse IP |
 | Metered (metered.live) | Relayer la liaison quand le chemin direct est impossible | Adresse IP, échanges chiffrés |
 
 Les appareils d'une même session se relient directement : l'appareil de l'animateur et celui du participant connaissent donc l'adresse IP l'un de l'autre. L'app ne l'affiche pas et ne l'enregistre pas.

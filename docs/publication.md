@@ -1,0 +1,88 @@
+# Publier sur Google Play
+
+## Fabriquer le fichier à envoyer
+
+1. Placer la clé d'envoi (`envoi.jks`) et `cle.properties` à la racine du dépôt. Ils ne sont pas versionnés.
+2. Augmenter `versionCode` et `versionName` dans `app/build.gradle.kts`.
+3. Lancer `./gradlew bundleRelease`. Le fichier est `app/build/outputs/bundle/release/app-release.aab`.
+
+`cle.properties` contient :
+
+```properties
+fichier=envoi.jks
+alias=envoi
+motDePasse=…
+```
+
+La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'app avec une autre clé, qu'il conserve (Play App Signing). Une clé d'envoi perdue se remplace depuis la Play Console.
+
+## Réponses aux formulaires
+
+| Formulaire | Réponse |
+| --- | --- |
+| Pays | France uniquement |
+| Prix | Gratuite |
+| Accès à l'app | Toutes les fonctions sont accessibles sans identifiants |
+| Annonces | Non |
+| Classification du contenu | Utilitaire ou productivité. Aucun contenu sensible. Les utilisateurs n'échangent ni texte, ni image |
+| Public cible | 18 ans et plus : un outil pour le travail |
+| Sécurité des données | Aucune donnée collectée ni partagée. Voir ci-dessous |
+| Identifiant publicitaire | Non |
+| App d'actualités, de santé, financière ou gouvernementale | Non |
+| Politique de confidentialité | <https://github.com/Njko/esvp-live3-android/blob/HEAD/PRIVACY.md> |
+| Catégorie | Professionnel |
+
+**Sécurité des données.** Pour Google, « collecter » signifie transmettre des données hors de l'appareil. Deux exceptions s'appliquent ici : les données chiffrées de bout en bout, illisibles par le développeur et les intermédiaires, et celles traitées de façon éphémère. Le vote va, chiffré, du participant à l'animateur. Les adresses IP servent seulement à établir la liaison.
+
+## Fiche
+
+**Nom** : ESVP Live
+
+**Description courte** : Sondez l'état d'esprit et l'humeur de votre groupe, par vote anonyme.
+
+**Description complète** :
+
+> Dans quel état d'esprit est votre groupe ? ESVP Live propose deux votes anonymes pour vos ateliers, formations et rétrospectives.
+>
+> ESVP LIVE, EN DÉBUT D'ATELIER
+> Chacun choisit le profil qui lui ressemble aujourd'hui : Explorateur, Acheteur, Vacancier ou Prisonnier. Vous adaptez votre animation au groupe que vous avez vraiment en face de vous.
+>
+> MOOD SWING, PENDANT L'ATELIER
+> Chacun note son humeur de 1 à 10 et peut changer d'avis à tout moment. Vous voyez la moyenne et sa courbe évoluer en direct.
+>
+> SIMPLE POUR TOUT LE MONDE
+> • Créez une session et montrez le QR code ou le code à six caractères.
+> • Les participants votent depuis l'app, ou depuis un navigateur sans rien installer.
+> • Exportez les résultats au format CSV.
+> • Interface en français et en anglais.
+>
+> RESPECTUEUX DE CHACUN
+> • Aucun compte, aucun nom demandé.
+> • Seul l'animateur voit les résultats, sous forme de totaux.
+> • Aucune publicité, aucune mesure d'audience.
+> • Les votes vont directement à l'appareil de l'animateur, sans serveur qui les conserve.
+>
+> BON À SAVOIR
+> • 40 participants au maximum par session.
+> • L'app de l'animateur doit rester ouverte pendant l'atelier.
+> • Certains réseaux d'entreprise bloquent les liaisons directes entre appareils : faites un essai avant votre atelier.
+
+## Ouvrir les invitations directement dans l'app
+
+Sans cette étape, un lien d'invitation s'ouvre dans le navigateur, où tout fonctionne aussi. Pour qu'il ouvre l'app :
+
+1. Dans la Play Console, page « Intégrité de l'app », copier l'empreinte SHA-256 de la clé de signature.
+2. Publier dans le dépôt `Njko/njko.github.io` le fichier `.well-known/assetlinks.json` :
+
+```json
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "fr.nicolaslinard.esvplive",
+    "sha256_cert_fingerprints": ["EMPREINTE"]
+  }
+}]
+```
+
+3. Si ce site est construit par Jekyll, ajouter un fichier `.nojekyll` : sans lui, le dossier `.well-known` n'est pas publié.

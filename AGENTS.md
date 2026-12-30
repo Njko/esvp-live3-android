@@ -15,7 +15,7 @@ App Android d'ESVP Live. L'interface et la liaison pair-à-pair sont celles du s
 
 - **Compatibilité** : si `liaison-p2p.js`, `relais.js`, `turn.js` ou `session.js` change dans esvp-live3, resynchroniser et publier l'app. Une app installée garde l'ancienne version : le protocole du site doit rester lisible par elle.
 - **targetSdk 36, pas 37**, tant que l'app ne demande pas `ACCESS_LOCAL_NETWORK` : Android 17 bloque sinon le réseau local, donc les liaisons directes en Wi-Fi.
-- **`applicationId`** `io.github.njko.esvplive` : définitif.
+- **`applicationId`** `fr.nicolaslinard.esvplive` : définitif.
 - À chaque envoi sur Google Play, augmenter `versionCode`.
 - **Clé d'envoi** : `cle.properties` et `*.jks` ne sont jamais versionnés.
 - **Design** : Rouage, comme le site. Réutiliser les classes de `rouage.css` (`btn`, `plaque`).

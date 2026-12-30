@@ -11,12 +11,12 @@ val cle = Properties().apply {
 }
 
 android {
-    namespace = "io.github.njko.esvplive"
+    namespace = "fr.nicolaslinard.esvplive"
     compileSdk = 36
 
     defaultConfig {
         // Définitif dès le premier envoi sur Google Play.
-        applicationId = "io.github.njko.esvplive"
+        applicationId = "fr.nicolaslinard.esvplive"
         minSdk = 26
         // 36 et pas 37 : à partir de 37, Android bloque par défaut le réseau local, donc les liaisons
         // directes entre appareils du même Wi-Fi, tant que l'utilisateur n'a pas donné une permission.

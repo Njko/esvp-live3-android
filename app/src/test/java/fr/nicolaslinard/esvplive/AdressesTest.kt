@@ -1,6 +1,6 @@
-package io.github.njko.esvplive
+package fr.nicolaslinard.esvplive
 
-import io.github.njko.esvplive.Adresses.Invitation
+import fr.nicolaslinard.esvplive.Adresses.Invitation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
