@@ -1,0 +1,67 @@
+name: App
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  construction:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew --parallel testDebugUnitTest lintDebug assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+  # L'app sur un Android émulé, face au site en ligne : deux séances réelles, une dans chaque sens.
+  bout-en-bout:
+    needs: construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+      - name: Accès à la virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Démarrage de l'émulateur
+        run: |
+          outils="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$outils/sdkmanager" --licenses > /dev/null || true
+          "$outils/sdkmanager" emulator platform-tools "$IMAGE" > /dev/null
+          echo no | "$outils/avdmanager" create avd -n essai -k "$IMAGE" -d pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -change-locale fr-FR > emulateur.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 420 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+      - run: adb install app-debug.apk
+      - run: timeout 600 npm run bout-en-bout
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures
+          path: |
+            captures/
+            emulateur.log

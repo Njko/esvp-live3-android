@@ -1,0 +1,11 @@
+{
+  "name": "esvp-live3-android-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bout-en-bout": "node tests/bout-en-bout.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

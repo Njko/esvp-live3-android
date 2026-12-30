@@ -1,0 +1,11 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+node_modules/
+# Clé d'envoi vers Google Play : ne jamais la versionner.
+cle.properties
+*.jks
+*.keystore

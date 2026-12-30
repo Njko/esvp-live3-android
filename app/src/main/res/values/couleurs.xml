@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jetons du design system Rouage, thème Atelier (mêmes valeurs que css/rouage.css). -->
+<resources>
+    <color name="surface">#1A1714</color>
+    <color name="surface_raised">#26211C</color>
+    <color name="surface_sunken">#110F0C</color>
+    <color name="ink">#EFE4D0</color>
+    <color name="laiton">#D6AA4C</color>
+</resources>
