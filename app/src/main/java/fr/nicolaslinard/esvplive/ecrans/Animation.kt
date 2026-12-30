@@ -119,7 +119,11 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
         if (forme == Forme.PETIT) return@Volets Column(Modifier.fillMaxSize()) {
             FaceAuGroupe(v, v.montres, Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Compteurs(v, Modifier.weight(1f))
+                Column(Modifier.weight(1f)) { // sur une ligne, la fin serait coupée
+                    val votes = v.session.totaux.total
+                    Cote(pluralStringResource(R.plurals.n_votes, votes, votes))
+                    Cote(pluralStringResource(R.plurals.n_relies, v.relies, v.relies))
+                }
                 BoutonIcone(if (v.montres) R.drawable.ic_oeil_barre else R.drawable.ic_oeil, stringResource(if (v.montres) R.string.masquer else R.string.montrer), { a.montrer(!v.montres) })
                 Outils(v, a)
             }
