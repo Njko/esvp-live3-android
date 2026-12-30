@@ -2,6 +2,8 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 // Clé d'envoi vers Google Play : fichier cle.properties, jamais versionné (voir docs/publication.md).
@@ -12,7 +14,7 @@ val cle = Properties().apply {
 
 android {
     namespace = "fr.nicolaslinard.esvplive"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         // Définitif dès le premier envoi sur Google Play.
@@ -23,6 +25,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -51,6 +54,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     lint {
@@ -61,9 +65,15 @@ android {
 }
 
 dependencies {
-    implementation("androidx.activity:activity:1.13.1")
+    implementation(project(":trystero"))
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.13.1")
     // Lecture du QR code sur le téléphone. Celui de Google Play envoie des identifiants d'appareil à Google,
     // ce qui demanderait un consentement (article 82 de la loi Informatique et Libertés).
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }
