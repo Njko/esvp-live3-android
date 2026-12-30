@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Écrans avec des données fictives, pour les captures. Absent de la version publiée. -->
+        <activity android:name=".MaquetteActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density" />
+    </application>
+</manifest>

@@ -1,0 +1,83 @@
+package fr.nicolaslinard.esvplive
+
+import android.os.Bundle
+import android.os.LocaleList
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import fr.nicolaslinard.esvplive.ecrans.Accueil
+import fr.nicolaslinard.esvplive.ecrans.ActionsAccueil
+import fr.nicolaslinard.esvplive.ecrans.ActionsAnimation
+import fr.nicolaslinard.esvplive.ecrans.Animation
+import fr.nicolaslinard.esvplive.ecrans.FaceAuGroupe
+import fr.nicolaslinard.esvplive.ecrans.Vote
+import fr.nicolaslinard.esvplive.ecrans.VueAnimation
+import fr.nicolaslinard.esvplive.session.Changement
+import fr.nicolaslinard.esvplive.session.Inscrit
+import fr.nicolaslinard.esvplive.session.Outil
+import fr.nicolaslinard.esvplive.session.Participant
+import fr.nicolaslinard.esvplive.session.Profil
+import fr.nicolaslinard.esvplive.session.Session
+import fr.nicolaslinard.esvplive.session.compter
+import fr.nicolaslinard.esvplive.ui.LocalPli
+import fr.nicolaslinard.esvplive.ui.Pli
+import fr.nicolaslinard.esvplive.ui.Rouage
+import fr.nicolaslinard.esvplive.ui.ThemeAtelier
+import fr.nicolaslinard.esvplive.ui.suivrePli
+
+/** adb shell am start -n …/.MaquetteActivity --es ecran animation --es outil humeur --es pli h:400:440 --es langue en */
+class MaquetteActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(SystemBarStyle.dark(0), SystemBarStyle.dark(0))
+        val e = intent
+        e.getStringExtra("langue")?.let { resources.configuration.setLocales(LocaleList.forLanguageTags(it)); @Suppress("DEPRECATION") resources.updateConfiguration(resources.configuration, resources.displayMetrics) }
+        val outil = if (e.getStringExtra("outil") == "humeur") Outil.HUMEUR else Outil.ESVP
+        val votes = if (outil == Outil.ESVP) "EEEEESSSSSSSSVVVP".map { c -> outil.choix.first { it[0] == c } }
+        else listOf(6, 7, 7, 8, 8, 8, 9, 5, 4, 8, 7, 9, 10, 6, 7, 3, 8).map { "$it" }
+        val fin = System.currentTimeMillis()
+        val session = Session("K7PX4M", e.getStringExtra("nom") ?: "Rétrospective d’équipe", outil, participants = votes.map { Inscrit("", "", it) },
+            historique = if (outil == Outil.ESVP) emptyList() else votes.indices.map { Changement(fin - (17 - it) * 97_000L, compter(votes.take(it + 1), outil)) })
+        val simule = e.getStringExtra("pli")?.split(":")?.let { (sens, a, b) -> Pli(sens[0] == 'v', sens.length > 1, a.toInt().dp, b.toInt().dp) }
+        setContent {
+            ThemeAtelier {
+                val reel = suivrePli(this)
+                CompositionLocalProvider(LocalPli provides (simule ?: reel)) {
+                    Box(Modifier.fillMaxSize().background(Rouage.surface)) {
+                        when (e.getStringExtra("ecran")) {
+                            "animation", "face" -> {
+                                var montres by remember { mutableStateOf(e.getBooleanExtra("montres", false)) }
+                                var reveles by remember { mutableStateOf(e.getBooleanExtra("reveles", false)) }
+                                val vue = VueAnimation(session, 21, montres, fin, if (e.hasExtra("face")) e.getBooleanExtra("face", false) else null, reveles)
+                                if (e.getStringExtra("ecran") == "face") FaceAuGroupe(vue, reveles, Modifier.padding(16.dp).safeDrawingPadding())
+                                else Animation(vue, ActionsAnimation(montrer = { montres = it }, reveler = { reveles = it }), e.getIntExtra("onglet", 0))
+                            }
+                            "vote" -> {
+                                var profil by remember { mutableStateOf(Profil("K7PX4M", nom = session.nom, outil = outil).let { p ->
+                                    e.getStringExtra("choix")?.let { c -> p.voter(c).let { it.copy(recu = it.envoye, recuA = fin) } } ?: p }) }
+                                Vote(profil, Participant.Statut.RELIE, false) { c -> profil = profil.voter(c).let { it.copy(recu = it.envoye, recuA = System.currentTimeMillis()) } }
+                            }
+                            else -> {
+                                var saisie by remember { mutableStateOf(e.getStringExtra("saisie").orEmpty()) }
+                                Accueil(saisie, false, "Atelier produit", ActionsAccueil(saisir = { saisie = it }))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

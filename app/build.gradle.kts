@@ -69,6 +69,7 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.window:window:1.5.1")
     // Lecture du QR code sur le téléphone. Celui de Google Play envoie des identifiants d'appareil à Google,
     // ce qui demanderait un consentement (article 82 de la loi Informatique et Libertés).
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
