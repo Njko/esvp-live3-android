@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "esvp-live3-android"
-include(":app")
+include(":app", ":trystero")

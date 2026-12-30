@@ -1,0 +1,89 @@
+{
+  "appId": "njko.github.io/esvp-live",
+  "code": "K7PX4M",
+  "salle": "K7PX4M-accueil",
+  "sujet": "_-XWKNLtdzWOgOXx4cN44dj8tfsE1cWttbnAPIA77BU",
+  "sujetPair": "B5DCSa2Ltgr-3wqDhTziujYl0mPILK5Nifvx6gXiWM8",
+  "genre": 28909,
+  "chiffrement": {
+    "pair": "OSyhQCmfSDgYflFNM0Zg",
+    "offerId": "AbCdEf012345",
+    "clair": "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\né\r\n",
+    "chiffre": "gOlU8Bu0Re_U_54gDu8rQ1melfbCjVR8nzdy_sjJ76FveV6VCGVD5qGlomULXC6k5UrDGVSICMW8kn_y7P7p"
+  },
+  "evenement": {
+    "kind": 28909,
+    "tags": [
+      [
+        "x",
+        "_-XWKNLtdzWOgOXx4cN44dj8tfsE1cWttbnAPIA77BU"
+      ]
+    ],
+    "created_at": 1798661848,
+    "content": "{\"peerId\":\"é/x\"}",
+    "pubkey": "8bfbc234667e874222b26e3dd249137d37ba787f8b37c8aa364f7619d3c46393",
+    "id": "8aa51e32d0b31f04355a786958ee8f4de8c207ca4d716dc5c77436e4636da903",
+    "sig": "a309ca399fdeff8085273650a2f7c589c99bf88a643eeec270af3b3bb22beba0db3c3e0b18a76491211e715efd68b3dba4b07c6be15146cf47d9e5b70f140346"
+  },
+  "identites": [
+    {
+      "pair": "OSyhQCmfSDgYflFNM0Zg",
+      "clePair": "8uLwZhn6YTc-fCW8NLW6C2xIXLR2w31Osk6qUm8bv-A.c6IrKeUV8yRAdVf-_GevTEXFyv9dO6wUQVAiVT_NtqA",
+      "user": "Sho8RuNCjAKKLVUx4zlD9r",
+      "cleUser": "eUKG2WerO38TM7-dnPzz0vl-bH1SgnJ8iA_-Fq8aIHE.hBssOIQMSIoo-2cmxXBPmwKVwOBbk807zCis7gdb2wo"
+    },
+    {
+      "pair": "aJq7yrH6K33sFdm0XzAO",
+      "clePair": "XfiggFY1VJZK_upZ5PhJziuNXFILCr199zK0Th1VDk4.AnNy__gKjWWsTlhEc6pzUDZ3dnFx_ML9OpXGDcqUUzc",
+      "user": "QbTBLZB7wMfmJkSeUXgU35",
+      "cleUser": "GMhhT7k4bhvlQ91xwCQAgu3MqG7lbEy922KrVuF8MWI.sw0zUKxC1cWC9R-GFiUOnAcaB41aP38nZLEtnLdAIO4"
+    }
+  ],
+  "verification": {
+    "empreintes": [
+      [
+        "sha-256 aa:bb:01"
+      ],
+      [
+        "sha-256 cc:dd:02"
+      ]
+    ],
+    "sdp": [
+      "a=fingerprint:sha-256 AA:BB:01\r\n",
+      "a=fingerprint:sha-256 CC:DD:02\r\n"
+    ],
+    "messages": [
+      {
+        "__trystero_id": 1,
+        "n": "f1bb7d04-c908-4104-9657-2f2000b33cf8",
+        "dtls": [
+          "sha-256 aa:bb:01"
+        ],
+        "uid": "Sho8RuNCjAKKLVUx4zlD9r",
+        "pk": "8uLwZhn6YTc-fCW8NLW6C2xIXLR2w31Osk6qUm8bv-A.c6IrKeUV8yRAdVf-_GevTEXFyv9dO6wUQVAiVT_NtqA",
+        "uk": "eUKG2WerO38TM7-dnPzz0vl-bH1SgnJ8iA_-Fq8aIHE.hBssOIQMSIoo-2cmxXBPmwKVwOBbk807zCis7gdb2wo"
+      },
+      {
+        "__trystero_id": 2,
+        "n": "e99120e3-13df-4162-8fc6-4df98c4e4af8",
+        "dtls": [
+          "sha-256 cc:dd:02"
+        ],
+        "uid": "QbTBLZB7wMfmJkSeUXgU35",
+        "pk": "XfiggFY1VJZK_upZ5PhJziuNXFILCr199zK0Th1VDk4.AnNy__gKjWWsTlhEc6pzUDZ3dnFx_ML9OpXGDcqUUzc",
+        "uk": "GMhhT7k4bhvlQ91xwCQAgu3MqG7lbEy922KrVuF8MWI.sw0zUKxC1cWC9R-GFiUOnAcaB41aP38nZLEtnLdAIO4",
+        "ps": "T49Id0GWhTnvUfe-CuDSabaIvQDESr3Nb2kcFoeVI0lLKN7m-vi_mhqwIAh5A6doYqyNFrmVpOcoBp0ug4_pwQ",
+        "us": "2ROvowotoEKU8MIs83l_L7-AFSs5AjR8wXRL3RSoHXtzk4-478fvNFFm-PFBnTxs94dtUoZZRuZCSJ7MoeMdvw"
+      },
+      {
+        "__trystero_id": 3,
+        "ps": "NOw-Q31_9xChRG2Lkkp9SHO1snGQb4dzexfI0LU4_FMVtiGqoTopMOePekdDexLyEbUtl0IWpWB8B1uAyPbPQQ",
+        "us": "cgWV284H-NlTRFMtUD7bukJEUo2Y1y83E8ac6rv1qB5CuKgSDIFV0T5I2-8FIwpBEFoE60JX9F9cMXOFMmk3fg"
+      }
+    ]
+  },
+  "trames": [
+    "0310657461740000000000000000000000000000000000000000000000000000000000007b22686f7465223a22303132333435363738396162636465663031323334353637222c226e6f6d223a2252c3a974726f2064e28099c3a97175697065222c226f7574696c223a2268756d657572227d",
+    "0300405f6873726561647900000000000000000000000000000000000000000000000000"
+  ]
+}

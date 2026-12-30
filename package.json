@@ -3,9 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "bout-en-bout": "node tests/bout-en-bout.mjs"
+    "bout-en-bout": "node tests/bout-en-bout.mjs",
+    "vecteurs": "node outils/vecteurs-trystero.mjs"
   },
   "devDependencies": {
+    "@trystero-p2p/core": "0.27.0",
+    "@trystero-p2p/nostr": "0.27.0",
     "playwright": "1.63.0"
   }
 }
