@@ -1,0 +1,36 @@
+name: Pages
+
+on:
+  push:
+    paths:
+      - pages/**
+      - outils/assembler-pages.sh
+      - app/src/main/assets/site/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publication:
+    # Seule la branche par défaut est publiée.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v7
+      - run: outils/assembler-pages.sh
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: pages
+        uses: actions/deploy-pages@v5

@@ -28,5 +28,5 @@ outils/synchroniser-site.sh ../esvp-live3
 ```
 
 - [Publier sur Google Play](docs/publication.md)
-- [Politique de confidentialité](PRIVACY.md)
+- [Site de l'app](https://njko.github.io/esvp-live3-android/) : présentation, confidentialité et mentions légales (dossier `pages/`)
 - [Consignes pour les agents de code](AGENTS.md)

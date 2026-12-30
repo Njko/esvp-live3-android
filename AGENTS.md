@@ -9,6 +9,7 @@ App Android d'ESVP Live. L'interface et la liaison pair-à-pair sont celles du s
 | `…/SiteEmbarque.kt` | Sert le site sous `https://njko.github.io/esvp-live3/` sans aller sur le réseau |
 | `…/Adresses.kt` | Adresses, codes et invitations ; Kotlin pur, testé sans Android |
 | `…/MainActivity.kt` | WebView, pont, liens, retour, écran allumé |
+| `pages/` | Site du dépôt sur GitHub Pages, assemblé avec le design du site embarqué par `outils/assembler-pages.sh` |
 | `tests/bout-en-bout.mjs` | App sur émulateur ↔ site en ligne, par les vrais relais |
 
 ## Règles
@@ -20,4 +21,4 @@ App Android d'ESVP Live. L'interface et la liaison pair-à-pair sont celles du s
 - **Clé d'envoi** : `cle.properties` et `*.jks` ne sont jamais versionnés.
 - **Design** : Rouage, comme le site. Réutiliser les classes de `rouage.css` (`btn`, `plaque`).
 - **Textes** en français et en anglais : `values-fr/` et `values/`, plus `TEXTES` dans `pont/android.js`.
-- **Anonymat** : aucun compte, aucune mesure d'audience, aucune sauvegarde des votes hors de l'appareil. Tout changement se reporte dans `PRIVACY.md` et dans la section « Sécurité des données » de Google Play.
+- **Anonymat** : aucun compte, aucune mesure d'audience, aucune sauvegarde des votes hors de l'appareil. Tout changement se reporte dans `pages/confidentialite.html` et dans la section « Sécurité des données » de Google Play.

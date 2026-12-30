@@ -10,7 +10,7 @@ const TEXTES = {
   fr: { scanner: "Scanner le QR code", partager: "Partager", confidentialite: "Confidentialité", invitation: "Rejoignez la session ESVP Live :" },
   en: { scanner: "Scan the QR code", partager: "Share", confidentialite: "Privacy", invitation: "Join the ESVP Live session:" },
 };
-const CONFIDENTIALITE = "https://github.com/Njko/esvp-live3-android/blob/HEAD/PRIVACY.md";
+const CONFIDENTIALITE = "https://njko.github.io/esvp-live3-android/confidentialite.html";
 const texte = (cle) => TEXTES[langueActuelle()][cle];
 
 function bouton(id, cle, action) {

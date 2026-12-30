@@ -29,7 +29,7 @@ La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'ap
 | Sécurité des données | Aucune donnée collectée ni partagée. Voir ci-dessous |
 | Identifiant publicitaire | Non |
 | App d'actualités, de santé, financière ou gouvernementale | Non |
-| Politique de confidentialité | <https://github.com/Njko/esvp-live3-android/blob/HEAD/PRIVACY.md> |
+| Politique de confidentialité | <https://njko.github.io/esvp-live3-android/confidentialite.html> |
 | Catégorie | Professionnel |
 
 **Sécurité des données.** Pour Google, « collecter » signifie transmettre des données hors de l'appareil. Deux exceptions s'appliquent ici : les données chiffrées de bout en bout, illisibles par le développeur et les intermédiaires, et celles traitées de façon éphémère. Le vote va, chiffré, du participant à l'animateur. Les adresses IP servent seulement à établir la liaison.

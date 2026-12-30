@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Politique de confidentialité · ESVP Live</title>
+  <meta name="description" content="Ce que l’app Android ESVP Live fait de vos données.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1a1714">
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/rouage.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <header><a class="marque" href="./">ESVP Live</a></header>
+  <main>
+    <h1>Politique de confidentialité</h1>
+    <p>Application Android « ESVP Live » (fr.nicolaslinard.esvplive), publiée par Njko. En vigueur le 30 décembre 2026.</p>
+    <p class="resume">Pas de compte, pas de nom demandé, pas de publicité, pas de mesure d’audience. Le développeur ne reçoit aucune donnée : ni vos votes, ni votre adresse IP, ni vos statistiques d’utilisation.</p>
+
+    <h2>Ce qui reste sur votre appareil</h2>
+    <ul>
+      <li>Si vous animez : le nom de la session, un identifiant aléatoire par participant et les votes reçus.</li>
+      <li>Si vous participez : le code et le nom de la session, votre identifiant aléatoire et votre vote.</li>
+      <li>La langue choisie.</li>
+    </ul>
+    <p>Ces données ne sont pas copiées dans une sauvegarde en ligne. L’animateur efface une session avec « Supprimer la session ». Désinstaller l’app, ou effacer ses données dans les réglages d’Android, efface tout.</p>
+
+    <h2>Ce qui circule pendant une session</h2>
+    <p>Votre vote est envoyé, chiffré, à l’appareil de l’animateur et à lui seul. Il est accompagné de l’identifiant aléatoire, jamais d’un nom. L’app n’affiche à l’animateur que des totaux. Dans un petit groupe, un total qui change peut toutefois suffire à deviner qui vient de voter.</p>
+    <p>Pour relier les appareils entre eux, l’app contacte des services techniques. Comme tout service Internet, ils voient l’adresse IP de votre appareil :</p>
+    <ul class="services">
+      <li><strong>Relais Nostr publics</strong> Ils mettent en relation les appareils d’une même session. Ils voient votre adresse IP et des messages de mise en relation chiffrés. <span class="hotes">relay.primal.net, relay.nostr.net, relay.snort.social, nostr-pub.wellorder.net, relay.ditto.pub</span></li>
+      <li><strong>Serveurs STUN de Google et de Cloudflare</strong> Ils aident à trouver un chemin direct entre deux appareils. Ils voient votre adresse IP. <span class="hotes">stun.l.google.com, stun.cloudflare.com</span></li>
+      <li><strong>Metered</strong> Il relaie la liaison quand le chemin direct est impossible. Il voit votre adresse IP et des échanges chiffrés. <span class="hotes">metered.live</span></li>
+    </ul>
+    <p>Les appareils d’une même session se relient directement : celui de l’animateur et celui du participant connaissent donc l’adresse IP l’un de l’autre. L’app ne l’affiche pas et ne l’enregistre pas.</p>
+    <p>Ces échanges servent uniquement à faire fonctionner la session que vous avez choisi de créer ou de rejoindre. Certains de ces services peuvent se trouver hors de l’Union européenne.</p>
+
+    <h2>Appareil photo</h2>
+    <p>Il sert seulement à lire un QR code d’invitation, quand vous touchez « Scanner le QR code ». Les images sont lues sur l’appareil : elles ne sont ni enregistrées, ni envoyées. Vous pouvez refuser l’accès et saisir le code à la main.</p>
+
+    <h2>Export et partage</h2>
+    <p>L’export CSV et le lien d’invitation ne vont que là où vous choisissez de les enregistrer ou de les envoyer.</p>
+
+    <h2>Vos droits</h2>
+    <p>Le règlement général sur la protection des données vous donne un droit d’accès, de rectification, d’effacement, de limitation et d’opposition. Le développeur ne détient aucune donnée sur vous. Pour un vote, adressez-vous à l’animateur de la session, dont l’appareil le conserve.</p>
+    <p>Pour toute question, écrivez à l’adresse indiquée sur la fiche Google Play de l’app, ou ouvrez un ticket sur <a href="https://github.com/Njko/esvp-live3-android/issues">GitHub</a>, sans y mettre d’information personnelle : les tickets sont publics. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
+
+    <h2>Modifications</h2>
+    <p>Toute modification est publiée sur cette page. <a href="https://github.com/Njko/esvp-live3-android/commits/HEAD/pages/confidentialite.html">Son historique</a> est public.</p>
+  </main>
+  <footer>
+    <a href="./">Présentation</a>
+    <a href="confidentialite.html">Confidentialité</a>
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="https://github.com/Njko/esvp-live3-android">Code source</a>
+  </footer>
+</body>
+</html>

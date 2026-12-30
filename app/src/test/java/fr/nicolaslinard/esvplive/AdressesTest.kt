@@ -11,6 +11,7 @@ class AdressesTest {
         assertEquals("index.html", Adresses.fichier("/esvp-live3/"))
         assertEquals("js/app.js", Adresses.fichier("/esvp-live3/js/app.js"))
         assertNull(Adresses.fichier("/prono-party/index.html"))
+        assertNull(Adresses.fichier("/esvp-live3-android/confidentialite.html"))
         assertNull(Adresses.fichier("/esvp-live3/../pont/android.js"))
         assertNull(Adresses.fichier(null))
     }

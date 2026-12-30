@@ -68,7 +68,7 @@ object Adresses {
         val fragment = adresse.fragment.orEmpty()
         if (adresse.scheme !in listOf("http", "https") || !fragment.startsWith("/rejoindre/")) return Invitation.Inconnue
         val code = code(fragment.removePrefix("/rejoindre/")) ?: return Invitation.Inconnue
-        return if (hote == HOTE && adresse.path.orEmpty().startsWith(DOSSIER.dropLast(1))) Invitation.Session(code)
+        return if (hote == HOTE && fichier(adresse.path) != null) Invitation.Session(code)
         else Invitation.AutreServeur(hote, texte)
     }
 }
