@@ -41,7 +41,7 @@ class LiaisonReelleTest {
                 dire("ouvert")
                 withContext(fil) {
                     if (role == "animateur") {
-                        val a = Animateur(liaison::rejoindre, Session(code, "Atelier natif", outil), { true })
+                        val a = Animateur(liaison.rejoindre, Session(code, "Atelier natif", outil), { true })
                         launch { a.etat.collect { dire("relies=${it.relies} totaux=${it.session.totaux.filterValues { n -> n > 0 }}") } }
                         a.etat.first { e -> e.session.participants.any { it.vote == args.getString("attendu") } }
                         delay(1500)
@@ -49,7 +49,7 @@ class LiaisonReelleTest {
                         delay(500)
                         dire("FINI")
                     } else {
-                        val p = Participant(liaison::rejoindre, Profil(code), {}, scope)
+                        val p = Participant(liaison.rejoindre, Profil(code), {}, scope)
                         launch { p.etat.collect { dire("statut=${it.statut} nom=${it.profil.nom} outil=${it.profil.outil} recu=${it.profil.recu?.choix}") } }
                         p.etat.first { it.statut == Participant.Statut.RELIE }
                         for (choix in args.getString("votes")!!.split(",")) {

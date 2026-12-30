@@ -17,7 +17,7 @@ import org.junit.Test
 /** Mêmes scénarios que tests/liaison-p2p.test.js du site, sur un réseau en mémoire. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiaisonTest {
-    private class FauxReseau(val scope: CoroutineScope) {
+    internal class FauxReseau(val scope: CoroutineScope) {
         private val salles = mutableMapOf<String, MutableSet<Membre>>()
         private var compteur = 0
 

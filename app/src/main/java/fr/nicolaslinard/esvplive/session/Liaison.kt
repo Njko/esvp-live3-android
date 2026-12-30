@@ -18,10 +18,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Accès aux salles d'une session, avec les mêmes réglages que le site (js/relais.js, js/turn.js). */
-class Liaison private constructor(private val trystero: Trystero, private val code: String) {
-    fun rejoindre(nom: String): Salle = trystero.rejoindre("$code-$nom")
-    fun reveiller() = trystero.reveiller()
-    fun fermer() = trystero.fermer()
+class Liaison(val rejoindre: (String) -> Salle, val reveiller: () -> Unit = {}, val fermer: () -> Unit = {}) {
 
     companion object {
         private const val APP_ID = "njko.github.io/esvp-live"
@@ -42,7 +39,9 @@ class Liaison private constructor(private val trystero: Trystero, private val co
 
         /** Le code sert de mot de passe à la mise en relation. [scope] : un seul fil. */
         suspend fun ouvrir(contexte: Context, code: String, scope: CoroutineScope) =
-            Liaison(Trystero(contexte, APP_ID, code, RELAIS, serveursTurn(), client, scope), code)
+            Trystero(contexte, APP_ID, code, RELAIS, serveursTurn(), client, scope).let { t ->
+                Liaison({ nom -> t.rejoindre("$code-$nom") }, t::reveiller, t::fermer)
+            }
 
         /** Sans TURN (panne, quota épuisé), la liaison se fait quand même si un chemin direct existe. */
         private suspend fun serveursTurn(): List<ServeurTurn> = withContext(Dispatchers.IO) {
