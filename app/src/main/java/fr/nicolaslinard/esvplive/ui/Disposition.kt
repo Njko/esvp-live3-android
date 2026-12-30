@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.min
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import kotlinx.coroutines.flow.map
@@ -82,9 +85,19 @@ fun Volets(
     val pli = LocalPli.current
     val forme = forme(maxWidth, maxHeight, pli)
     val marge = if (maxWidth >= 840.dp) 32.dp else 16.dp
+    // Sur une tablette, on regarde de plus loin : tous les textes grandissent avec le volet, en plus du réglage de police.
+    val cote = when (forme) {
+        Forme.LIGNE -> min(maxWidth / 2, maxHeight)
+        Forme.PILE -> min(maxWidth, maxHeight / 2)
+        else -> min(maxWidth, maxHeight)
+    }
+    val densite = LocalDensity.current
+    val agrandie = Density(densite.density, densite.fontScale * (cote / 420.dp).coerceIn(1f, 1.4f))
     @Composable
     fun Volet(cotes: WindowInsetsSides, taille: Modifier, contenu: @Composable (Forme) -> Unit) =
-        Box(taille.windowInsetsPadding(WindowInsets.safeDrawing.only(cotes)).padding(PaddingValues(marge, 8.dp))) { contenu(forme) }
+        Box(taille.windowInsetsPadding(WindowInsets.safeDrawing.only(cotes)).padding(PaddingValues(marge, 8.dp))) {
+            CompositionLocalProvider(LocalDensity provides agrandie) { contenu(forme) }
+        }
     when (forme) {
         Forme.UNE, Forme.PETIT -> Volet(WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical, Modifier.fillMaxSize(), seul)
         Forme.LIGNE -> {

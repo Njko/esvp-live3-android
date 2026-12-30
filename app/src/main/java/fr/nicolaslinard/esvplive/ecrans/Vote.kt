@@ -91,7 +91,7 @@ private fun Question(profil: Profil, taille: Int) = Column {
 }
 
 @Composable
-private fun Anonymat() = Text(stringResource(R.string.vote_anonyme), color = Rouage.encreDouce, style = courant(14.sp))
+private fun Anonymat() = Text(stringResource(R.string.vote_anonyme), color = Rouage.encreDouce, style = courant(16.sp))
 
 @Composable
 private fun Etat(profil: Profil, statut: Statut, lente: Boolean) {
@@ -156,8 +156,8 @@ private fun Notes(choix: String?, modifier: Modifier, voter: (String) -> Unit) {
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-            Text("1 : ${stringResource(R.string.humeur_bas)}", color = Rouage.encreDouce, style = courant(14.sp))
-            Text("10 : ${stringResource(R.string.humeur_haut)}", color = Rouage.encreDouce, style = courant(14.sp))
+            Text("1 : ${stringResource(R.string.humeur_bas)}", color = Rouage.encreDouce, style = courant(16.sp))
+            Text("10 : ${stringResource(R.string.humeur_haut)}", color = Rouage.encreDouce, style = courant(16.sp))
         }
       }
     }

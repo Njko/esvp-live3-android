@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -141,7 +142,7 @@ fun Roue(votes: Int, relies: Int, legende: String, description: String, modifier
         }
         drawCircle(Rouage.laiton, 29 * u, c, style = Stroke(.8f * u))
         ecrire(mesure, "$votes", Offset(c.x, c.y - 3 * u), affiche((30 * u).toSp(), 800), Rouage.encre)
-        ecrire(mesure, legende.uppercase(), Offset(c.x, c.y + 16 * u), machine((5.5f * u).toSp()), Rouage.encreDouce)
+        ecrire(mesure, legende.uppercase(), Offset(c.x, c.y + 17 * u), machine((8 * u).toSp(), 0.sp), Rouage.encreDouce)
     }
 }
 
@@ -155,12 +156,25 @@ private fun part(mesure: Mesure, reference: Int): Float {
     return depart.value.coerceIn(0f, 1f)
 }
 
-/** Barres horizontales graduées tous les 10 %. */
+/** Barres horizontales graduées tous les 10 %. [grand] : lues de loin par le groupe, noms et nombres aussi grands que possible. */
 @Composable
-fun Barres(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier) {
+fun Barres(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier, grand: Boolean = false) {
     BoxWithConstraints(modifier) {
+        if (grand) {
+            val taille = min((maxHeight / mesures.size).value * .36f, maxWidth.value * .15f).dp.enSp()
+            return@BoxWithConstraints Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp)) {
+                for (m in mesures) Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = m.lue }) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(m.libelle, Modifier.weight(1f), style = affiche(taille), maxLines = 1, softWrap = false)
+                        Text("${m.nombre}", style = affiche(taille, 800))
+                    }
+                    Piste(part(m, reference), Modifier.weight(1f).fillMaxWidth())
+                }
+            }
+        }
+        val echelle = LocalDensity.current.fontScale
         // Assez haut : le nom au-dessus de la barre. Sinon tout sur une ligne.
-        val empile = maxHeight / mesures.size >= 76.dp && maxWidth < 520.dp
+        val empile = maxHeight / mesures.size >= 76.dp * echelle && maxWidth < 520.dp
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (empile) 12.dp else 8.dp, Alignment.CenterVertically)) {
             for (m in mesures) {
                 val part = part(m, reference)
@@ -171,8 +185,8 @@ fun Barres(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier)
                         Text("${m.nombre}", style = affiche(30.sp))
                     }
                     Piste(part, Modifier.weight(1f).fillMaxWidth())
-                } else Row(ligne.heightIn(max = 64.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                    Text(m.libelle, Modifier.width(104.dp), style = affiche(20.sp, 600), maxLines = 1)
+                } else Row(ligne.heightIn(max = 64.dp * echelle), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                    Text(m.libelle, Modifier.width(104.dp * echelle), style = affiche(20.sp, 600), maxLines = 1)
                     Piste(part, Modifier.weight(1f).fillMaxHeight())
                     Text("${m.nombre}", Modifier.widthIn(min = 32.dp), style = affiche(28.sp), textAlign = TextAlign.End)
                 }
@@ -191,14 +205,14 @@ private fun Piste(part: Float, modifier: Modifier) = Canvas(modifier.clipToBound
 /** Colonnes verticales : les dix notes, ou les quatre profils vus de loin. */
 @Composable
 fun Colonnes(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifier, grand: Boolean = false) {
-    Row(modifier, Arrangement.spacedBy(if (grand) 16.dp else 6.dp)) {
+    Row(modifier, Arrangement.spacedBy(if (grand && mesures.size <= 4) 16.dp else 6.dp)) {
         for (m in mesures) {
             val part = part(m, reference)
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = m.lue }) {
-                val taille = min(maxWidth.value * .55f, if (grand) 64f else 22f).coerceAtLeast(12f).dp.enSp()
-                val nom = if (grand) min(maxWidth.value / (mesures.maxOf { it.libelle.length } * .46f), 30f).coerceAtLeast(10f).dp.enSp() else 12.dp.enSp()
+                val taille = min(maxWidth.value * if (grand) .8f else .55f, if (grand) 96f else 40f).coerceAtLeast(12f).dp.enSp()
+                val nom = if (grand) min(maxWidth.value / (mesures.maxOf { it.libelle.length } * .46f), 56f).coerceAtLeast(12f).dp.enSp() else (maxWidth.value * .5f).coerceIn(12f, 24f).dp.enSp()
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("${m.nombre}", style = affiche(taille), color = if (m.nombre == 0) Rouage.traitFort else Rouage.encre)
+                    Text("${m.nombre}", style = affiche(taille), color = if (m.nombre == 0) Rouage.encreDouce else Rouage.encre)
                     Canvas(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                         drawRoundRect(Rouage.creux, cornerRadius = CornerRadius(4.dp.toPx()))
                         val h = size.height * part
@@ -222,8 +236,12 @@ fun Courbe(historique: List<Changement>, maintenant: Long, description: String, 
     val points = remember(historique) { historique.mapNotNull { c -> moyenne(c.totaux)?.let { c.t to it.toFloat() } } }
     Canvas(modifier.creux().semantics { contentDescription = description }) {
         if (points.isEmpty()) return@Canvas
-        val petit = machine(11.sp, 0.sp)
-        val gauche = 30.dp.toPx(); val droite = 42.dp.toPx(); val haut = 12.dp.toPx(); val bas = 26.dp.toPx()
+        val petit = machine(12.sp, 0.sp)
+        val valeur = nombre(points.last().second.toDouble())
+        // Marges prises sur les textes mesurés : elles suivent la police, la langue et l'échelle.
+        val repere = mesure.measure("10", petit).size
+        val gauche = repere.width + 16.dp.toPx(); val droite = mesure.measure(valeur, machine(14.sp, 0.sp)).size.width + 20.dp.toPx()
+        val haut = repere.height * .75f; val bas = repere.height * 1.75f
         val debut = points.first().first
         val fin = maxOf(maintenant, points.last().first, debut + COURBE_MIN_MS)
         fun x(t: Long) = gauche + (t - debut).toFloat() / (fin - debut) * (size.width - gauche - droite)
@@ -232,7 +250,10 @@ fun Courbe(historique: List<Changement>, maintenant: Long, description: String, 
             drawLine(Rouage.trait, Offset(gauche, y(n.toFloat())), Offset(size.width - droite, y(n.toFloat())), 1.dp.toPx())
             ecrire(mesure, "$n", Offset(gauche / 2, y(n.toFloat())), petit, Rouage.encreDouce)
         }
-        for (t in listOf(debut, fin)) ecrire(mesure, heure.format(Date(t)), Offset(x(t), size.height - bas / 2), petit, Rouage.encreDouce)
+        val yHeure = size.height - repere.height * .6f
+        val (h1, h2) = listOf(debut, fin).map { heure.format(Date(it)) }
+        ecrire(mesure, h1, Offset(gauche + mesure.measure(h1, petit).size.width / 2, yHeure), petit, Rouage.encreDouce)
+        ecrire(mesure, h2, Offset(size.width - 8.dp.toPx() - mesure.measure(h2, petit).size.width / 2, yHeure), petit, Rouage.encreDouce)
         val trace = Path().apply {
             moveTo(x(points[0].first), y(points[0].second))
             for ((t, m) in points.drop(1)) { lineTo(x(t), y(points[points.indexOfFirst { it.first == t } - 1].second)); lineTo(x(t), y(m)) }
@@ -241,7 +262,7 @@ fun Courbe(historique: List<Changement>, maintenant: Long, description: String, 
         drawPath(trace, Rouage.cuivre, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         val bout = Offset(x(maxOf(maintenant, points.last().first)), y(points.last().second))
         drawCircle(Rouage.cuivre, 5.dp.toPx(), bout)
-        ecrire(mesure, nombre(points.last().second.toDouble()), Offset(bout.x + 24.dp.toPx(), bout.y), machine(14.sp, 0.sp), Rouage.encre)
+        ecrire(mesure, valeur, Offset(size.width - droite / 2 + 4.dp.toPx(), bout.y), machine(14.sp, 0.sp), Rouage.encre)
     }
 }
 

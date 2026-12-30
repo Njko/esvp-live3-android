@@ -98,7 +98,8 @@ class ActionsAnimation(
 fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
     Volets(
         premier = { forme ->
-            // Posé sur la table : ce volet fait face au groupe, il ne montre les résultats que sur décision de l'animateur.
+            // Posé sur la table : ce volet se dresse face à l'animateur et à ses voisins. Il ne montre les résultats que
+            // sur décision ; pour un groupe assis en face, c'est l'écran externe (« Face au groupe ») qui sert.
             if (forme == Forme.TABLE) FaceAuGroupe(v, v.montres, Modifier.fillMaxSize())
             else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
                 BarreSession(v, a, complete = false)
@@ -182,7 +183,7 @@ private fun Invitation(v: VueAnimation, a: ActionsAnimation, genre: Genre, modif
     @Composable
     fun Details(m: Modifier) = Column(m, Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         CodeSession(v.session.code, Modifier.fillMaxWidth())
-        Text(stringResource(R.string.consigne, SITE_AFFICHE), color = Rouage.encreDouce, style = courant(15.sp), textAlign = TextAlign.Center)
+        Text(stringResource(R.string.consigne, SITE_AFFICHE), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Levier(stringResource(R.string.partager), a.partager, Modifier.weight(1f), genre, R.drawable.ic_partager.takeUnless { etroit })
             BoutonIcone(R.drawable.ic_copier, stringResource(R.string.copier), a.copier)
@@ -211,7 +212,7 @@ private fun Resultats(v: VueAnimation, a: ActionsAnimation, modifier: Modifier) 
         if (montres) Releve(v, Modifier.fillMaxSize()) else Column(Modifier.fillMaxSize(), Arrangement.Center, Alignment.CenterHorizontally) {
             RoueDesVotes(v, Modifier.weight(1f, false).heightIn(max = 320.dp))
             Text(stringResource(R.string.prets), style = affiche(24.sp), modifier = Modifier.padding(top = 8.dp))
-            Text(stringResource(R.string.prets_texte), color = Rouage.encreDouce, style = courant(15.sp), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.prets_texte), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
         }
     }
     Bascule(v, a, Modifier.fillMaxWidth())
@@ -279,18 +280,17 @@ private fun Commandes(v: VueAnimation, a: ActionsAnimation) = Column(Modifier.fi
         RoueDesVotes(v, Modifier.weight(1f))
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             Text(stringResource(if (v.montres) R.string.resultats else R.string.prets), style = affiche(24.sp))
-            Text(pluralStringResource(R.plurals.n_relies, v.relies, v.relies), color = Rouage.encreDouce, style = courant(15.sp))
+            Text(pluralStringResource(R.plurals.n_relies, v.relies, v.relies), color = Rouage.encreDouce, style = courant(16.sp))
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (v.montres) Levier(stringResource(R.string.masquer), { a.montrer(false) }, Modifier.weight(1f), icone = R.drawable.ic_oeil_barre)
-        else Levier(stringResource(R.string.reveler), { a.montrer(true) }, Modifier.weight(1f), Genre.LAITON, R.drawable.ic_oeil)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        Bascule(v, a, Modifier.weight(1f))
         BoutonIcone(R.drawable.ic_partager, stringResource(R.string.partager), a.partager)
     }
 }
 
 /**
- * Ce que voit le groupe : écran externe d'un Fold, moitié haute d'un appareil posé à demi plié, télévision.
+ * Ce que voit le groupe : écran externe d'un appareil pliant, moitié dressée d'un appareil à demi plié, télévision.
  * Avant la révélation, uniquement l'invitation et des nombres de votes.
  */
 @Composable
@@ -315,12 +315,14 @@ fun FaceAuGroupe(v: VueAnimation, reveles: Boolean, modifier: Modifier = Modifie
 
 @Composable
 private fun Revelation(s: Session) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    if (s.outil == Outil.ESVP) return@BoxWithConstraints Colonnes(mesures(s), reference(s), Modifier.fillMaxSize(), grand = true)
+    val hauteurCadran = maxHeight * .58f
+    if (s.outil == Outil.ESVP) return@BoxWithConstraints if (maxWidth > maxHeight * 1.2f) Colonnes(mesures(s), reference(s), Modifier.fillMaxSize(), grand = true)
+    else Barres(mesures(s), reference(s), Modifier.fillMaxSize(), grand = true)
     if (maxWidth > maxHeight * 1.05f) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         Moyenne(s, Modifier.fillMaxHeight().weight(1f, false))
         Colonnes(mesures(s), reference(s), Modifier.weight(1f).fillMaxHeight(.8f))
     } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-        Moyenne(s, Modifier.weight(1.6f, false))
+        Moyenne(s, Modifier.heightIn(max = hauteurCadran))
         Colonnes(mesures(s), reference(s), Modifier.weight(1f).fillMaxWidth())
     }
 }
