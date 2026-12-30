@@ -4,7 +4,7 @@
 // ATTENTION : efface les données de l'app sur l'appareil visé.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { adb, APP, attendre, capturer, langue, lancer, LIAISON_MS, ouvrirLien, pause, retour, saisir, SITE, toucher, voir } from "./telephone.mjs";
+import { adb, APP, attendre, capturer, ecran, langue, lancer, LIAISON_MS, ouvrirLien, pause, retour, saisir, SITE, toucher, voir } from "./telephone.mjs";
 
 const navigateur = await chromium.launch({ channel: process.env.ESVP_NAVIGATEUR });
 const onglet = async () => (await navigateur.newContext({ locale: "fr-FR" })).newPage();
@@ -23,6 +23,13 @@ const faire = async (nom, action) => {
   await action();
   console.log(`✓ ${nom} (${Date.now() - t} ms)`);
 };
+
+/** Sur un téléphone, les résultats ont leur onglet ; plus grand, ils sont à côté de l'invitation. */
+async function resultats() {
+  const onglet = ecran().find((e) => /^RÉSULTATS$/i.test(e.texte));
+  if (onglet) await toucher(/^RÉSULTATS$/i);
+  await toucher(/^MONTRER LES RÉSULTATS$/i);
+}
 
 async function appAnime(cle) {
   const o = OUTILS[cle];
@@ -45,10 +52,10 @@ async function appAnime(cle) {
     await site.goto(`${SITE}#/rejoindre/${code}`);
     await site.click(`[data-choix="${o.un}"]`, { timeout: LIAISON_MS });
     await contient(site, "#etat-vote", "pris en compte");
-    await voir(/^1 vote\b/);
+    await voir(/^1 vote\b/i);
   });
   await faire(`${o.nom} : résultats montrés, vote changé`, async () => {
-    await toucher(/^MONTRER LES RÉSULTATS$/i);
+    await resultats();
     await site.click(`[data-choix="${o.deux}"]`);
     await contient(site, "#etat-vote", "pris en compte");
     await voir(o.lu);
@@ -75,10 +82,10 @@ async function appAnime(cle) {
     await contient(site, "#etat-vote", "pas joignable|Envoi");
     lancer();
     await toucher(new RegExp(`Reprendre|Atelier ${cle}`));
-    await voir(/^1 vote\b/);
+    await voir(/^1 vote\b/i);
     await contient(site, "#etat-vote", "pris en compte");
     await site.click(`[data-choix="${o.deux}"]`);
-    await toucher(/^MONTRER LES RÉSULTATS$/i);
+    await resultats();
     await voir(o.lu);
   });
   await faire(`${o.nom} : export CSV`, async () => {

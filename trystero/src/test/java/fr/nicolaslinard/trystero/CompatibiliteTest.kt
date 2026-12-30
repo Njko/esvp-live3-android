@@ -105,4 +105,11 @@ class CompatibiliteTest {
         assertThrows(IllegalArgumentException::class.java) { Trame.lire(etat.copyOf(20)) }
         assertThrows(Exception::class.java) { Trame.lire(etat.copyOf(etat.size - 1)) }
     }
+
+    @Test fun pbkdf2CommeLaBibliothequeStandard() {
+        for ((mdp, tours) in listOf("K7PX4M" to 1, "K7PX4M" to 1000, "x".repeat(100) to 37)) assertArrayEquals(
+            javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(javax.crypto.spec.PBEKeySpec(mdp.toCharArray(), sha256(mdp), tours, 256)).encoded,
+            CleSalle.pbkdf2(mdp, sha256(mdp), tours),
+        )
+    }
 }

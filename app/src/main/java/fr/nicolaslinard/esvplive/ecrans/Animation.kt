@@ -97,6 +97,7 @@ class ActionsAnimation(
 
 @Composable
 fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
+    val pages = rememberPagerState(ongletInitial) { 2 } // ici pour survivre à une rotation ou à un pli
     Volets(
         premier = { forme ->
             // Posé sur la table : ce volet se dresse face à l'animateur et à ses voisins. Il ne montre les résultats que
@@ -132,7 +133,6 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
                 Outils(v, a)
             }
         }
-        val pages = rememberPagerState(ongletInitial) { 2 }
         val portee = rememberCoroutineScope()
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
             BarreSession(v, a, complete = true)

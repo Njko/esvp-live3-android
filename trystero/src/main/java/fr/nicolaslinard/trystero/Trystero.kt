@@ -19,6 +19,8 @@ class Trystero(
     client: OkHttpClient,
     private val scope: CoroutineScope,
 ) {
+    // Quand un groupe arrive, ces calculs ne doivent pas prendre tout le processeur à l'écran et au réseau.
+    private val calcul = Dispatchers.Default.limitedParallelism(2)
     private val moteur = MoteurWebRtc.obtenir(contexte)
     private val moi = Identite()
     private val moiUser = Identite()
@@ -27,7 +29,7 @@ class Trystero(
     fun rejoindre(salle: String): Salle = SalleTrystero(
         appId, salle, moi, moiUser, relais, scope, System::currentTimeMillis,
         creerLien = { LienWebRtc(moteur, turn, scope) },
-        creerCle = { withContext(Dispatchers.Default) { CleSalle(motDePasse, appId, salle) } },
+        creerCle = { withContext(calcul) { CleSalle(motDePasse, appId, salle) } },
     )
 
     /** À appeler quand le réseau ou l'app revient : n'attend pas le prochain essai. */

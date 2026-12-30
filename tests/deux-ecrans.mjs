@@ -58,7 +58,7 @@ try {
       if (etat === "CLOSED") adb("shell", "input keyevent WAKEUP; wm dismiss-keyguard");
       await site.click(`[data-choix="${["EXPLORER", "PRISONER"][choix++ % 2]}"]`);
       await contient("pris en compte");
-      await attendre("le code, toujours là", () => ecran().some((e) => e.texte === code || /^1 vote\b/.test(e.texte)));
+      await attendre("le code, toujours là", () => ecran().some((e) => e.texte === code || /^1 vote\b/i.test(e.texte)));
       capturer(`ecrans-3-${choix}-${etat}`);
       console.log(`✓ ${etat} pendant la séance : vote reçu, même session`);
     }

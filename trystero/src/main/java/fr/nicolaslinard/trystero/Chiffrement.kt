@@ -6,9 +6,7 @@ import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.Mac
-import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -63,8 +61,7 @@ internal class CleSalle(motDePasse: String, appId: String, salle: String) {
 
     init {
         val sel = sha256(liste(domaine("pbkdf2-master", 3), appId, salle))
-        val maitre = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-            .generateSecret(PBEKeySpec(motDePasse.toCharArray(), sel, 600_000, 256)).encoded
+        val maitre = pbkdf2(motDePasse, sel, 600_000)
         // HKDF-SHA256, sel nul : 32 octets, donc un seul bloc.
         val prk = hmac(ByteArray(32), maitre)
         cle = SecretKeySpec(hmac(prk, domaine("room-aes", 3).toByteArray() + 1), "AES")
@@ -72,6 +69,24 @@ internal class CleSalle(motDePasse: String, appId: String, salle: String) {
 
     private fun hmac(cle: ByteArray, donnees: ByteArray) =
         Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(cle, "HmacSHA256")) }.doFinal(donnees)
+
+    companion object {
+        /**
+         * PBKDF2-HMAC-SHA256, 32 octets (RFC 8018, un seul bloc). Même résultat que SecretKeyFactory, deux fois plus vite
+         * sur Android : l'animateur en calcule un par participant.
+         */
+        fun pbkdf2(motDePasse: String, sel: ByteArray, tours: Int): ByteArray {
+            val mac = Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(motDePasse.toByteArray(), "HmacSHA256")) }
+            val u = mac.doFinal(sel + byteArrayOf(0, 0, 0, 1))
+            val cle = u.copyOf()
+            repeat(tours - 1) {
+                mac.update(u)
+                mac.doFinal(u, 0)
+                for (i in cle.indices) cle[i] = (cle[i].toInt() xor u[i].toInt()).toByte()
+            }
+            return cle
+        }
+    }
 
     fun chiffrer(clair: String, contexte: String): String {
         val iv = ByteArray(12).also(hasard::nextBytes)

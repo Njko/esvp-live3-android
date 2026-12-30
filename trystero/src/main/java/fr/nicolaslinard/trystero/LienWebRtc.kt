@@ -42,6 +42,7 @@ internal class MoteurWebRtc private constructor(contexte: Context) {
             sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
             // Continue à chercher des chemins après l'ouverture : passer du Wi-Fi à la 4G ne coupe pas forcément.
             continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_CONTINUALLY
+            turnPortPrunePolicy = PeerConnection.PortPrunePolicy.PRUNE_BASED_ON_PRIORITY
         }
         return checkNotNull(fabrique.createPeerConnection(reglages, observateur))
     }
@@ -57,11 +58,15 @@ internal class MoteurWebRtc private constructor(contexte: Context) {
     }
 }
 
-internal class LienWebRtc(moteur: MoteurWebRtc, turn: List<ServeurTurn>, private val scope: CoroutineScope) : Lien {
+internal class LienWebRtc(moteur: MoteurWebRtc, private val turn: List<ServeurTurn>, private val scope: CoroutineScope) : Lien {
     private var ecouteur: Lien.Ecouteur? = null
     private var canal: DataChannel? = null
     private var ferme = false
     private var coupure: Job? = null
+    private var decrit = false
+    private var complet = false // le chemin le plus long à obtenir est là
+    private var limiteChemins: Job? = null
+    private var calme: Job? = null
     private val candidatsEnAttente = mutableListOf<IceCandidate>()
     private val pc = moteur.creer(turn, Observateur())
 
@@ -101,15 +106,36 @@ internal class LienWebRtc(moteur: MoteurWebRtc, turn: List<ServeurTurn>, private
         ferme = true
         ecouteur = null
         coupure?.cancel()
+        limiteChemins?.cancel()
+        calme?.cancel()
         canal?.unregisterObserver()
         canal?.close()
         canal?.dispose()
         pc.dispose()
     }
 
-    private fun decrireLocalement(description: SessionDescription) = pc.setLocalDescription(
-        Etape { ecouteur?.signal(Signal(description.type.canonicalForm(), description.description)) }, description
-    )
+    private fun decrireLocalement(description: SessionDescription) = pc.setLocalDescription(Etape {
+        limiteChemins = scope.launch { delay(CHEMINS_MAX_MS); decrire() }
+    }, description)
+
+    /**
+     * Les chemins trouvés partent avec l'offre ou la réponse, en un seul message. Un message par chemin, comme le fait
+     * le navigateur, sature les relais dès une dizaine de participants : Android en trouve bien plus.
+     */
+    private fun decrire() {
+        if (ferme || decrit) return
+        decrit = true
+        limiteChemins?.cancel()
+        calme?.cancel()
+        pc.localDescription?.let { ecouteur?.signal(Signal(it.type.canonicalForm(), it.description)) }
+    }
+
+    private fun cheminTrouve(sdp: String) {
+        if (sdp.contains(if (turn.isEmpty()) " typ srflx" else " typ relay")) complet = true
+        if (!complet) return
+        calme?.cancel()
+        calme = scope.launch { delay(CALME_MS); decrire() }
+    }
 
     private fun viderCandidats() {
         candidatsEnAttente.forEach(pc::addIceCandidate)
@@ -169,6 +195,7 @@ internal class LienWebRtc(moteur: MoteurWebRtc, turn: List<ServeurTurn>, private
 
     private inner class Observateur : PeerConnection.Observer {
         override fun onIceCandidate(candidat: IceCandidate) = ici {
+            if (!decrit) return@ici cheminTrouve(candidat.sdp)
             val json = buildJsonObject {
                 put("candidate", candidat.sdp)
                 put("sdpMid", candidat.sdpMid?.let(::JsonPrimitive) ?: JsonNull)
@@ -194,7 +221,9 @@ internal class LienWebRtc(moteur: MoteurWebRtc, turn: List<ServeurTurn>, private
         override fun onSignalingChange(etat: PeerConnection.SignalingState?) {}
         override fun onIceConnectionChange(etat: PeerConnection.IceConnectionState?) {}
         override fun onIceConnectionReceivingChange(recoit: Boolean) {}
-        override fun onIceGatheringChange(etat: PeerConnection.IceGatheringState?) {}
+        override fun onIceGatheringChange(etat: PeerConnection.IceGatheringState?) = ici {
+            if (etat == PeerConnection.IceGatheringState.COMPLETE) decrire()
+        }
         override fun onIceCandidatesRemoved(candidats: Array<out IceCandidate>?) {}
         override fun onAddStream(flux: MediaStream?) {}
         override fun onRemoveStream(flux: MediaStream?) {}
@@ -204,5 +233,7 @@ internal class LienWebRtc(moteur: MoteurWebRtc, turn: List<ServeurTurn>, private
     private companion object {
         /** Une liaison interrompue moins longtemps peut reprendre d'elle-même. */
         const val COUPURE_MS = 5000L
+        const val CALME_MS = 150L
+        const val CHEMINS_MAX_MS = 1500L
     }
 }

@@ -1,5 +1,5 @@
 // Liaison native face au site en ligne, sans les écrans : mêmes relais, même WebRTC qu'un atelier.
-// Appareil visé : ESVP_APPAREIL (par défaut emulator-5580). Lancer après :app:installDebug et installDebugAndroidTest.
+// Appareil visé : ESVP_APPAREIL (par défaut emulator-5580). Installer avant avec « adb -s <appareil> install » : l'APK de l'app et celui des tests (installDebug vise tous les appareils branchés).
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 
