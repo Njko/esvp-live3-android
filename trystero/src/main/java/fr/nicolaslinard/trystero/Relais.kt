@@ -111,13 +111,17 @@ internal class Relais(private val url: String, private val client: OkHttpClient,
         if (ouvert && System.currentTimeMillis() >= pauseJusqua) socket?.send(signataire.evenement(sujet, contenu))
     }
 
-    /** Réessaie tout de suite (réseau revenu, app de retour au premier plan). */
+    /**
+     * Repart d'une connexion neuve (réseau revenu, app de retour au premier plan). Même si la précédente paraît
+     * ouverte : après une coupure, elle est souvent morte sans le savoir, et le prochain contrôle peut être à 30 s.
+     */
     fun reveiller() {
+        if (ferme) return
         reprise = REPRISE_MS
-        if (!ferme && !ouvert && attente?.isActive == true) {
-            attente?.cancel()
-            connecter()
-        }
+        attente?.cancel()
+        ouvert = false
+        socket?.cancel()
+        connecter()
     }
 
     fun fermer() {
