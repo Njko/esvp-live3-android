@@ -13,12 +13,13 @@ App Android native d'ESVP Live (Kotlin, Jetpack Compose). Elle parle le protocol
 | `…/Face.kt` | « Face au groupe » : écran externe d'un pliable, écran branché |
 | `app/src/debug/…/MaquetteActivity.kt` | Affiche un écran avec des données fictives, pour les captures |
 | `pages/` | Site du dépôt, publié tel quel sur GitHub Pages |
-| `tests/` | Essais réels, émulateur ↔ site en ligne |
+| `app/src/androidTest/…/FormatsTest.kt` | Tous les écrans sur quinze formats, FR et EN, trois tailles de police |
+| `tests/` | Essais réels, émulateur ↔ site en ligne ; mode d'emploi dans `docs/emulateurs.md` |
 
 ## Règles
 
 - **Compatibilité** : si `liaison-p2p.js`, `relais.js`, `turn.js`, `session.js` ou la version de Trystero change dans esvp-live3, reporter le changement ici, lancer `npm run bout-en-bout` et publier l'app. Une app installée garde l'ancienne version : le protocole du site doit rester lisible par elle.
-- **Écrans** : aucun défilement sur les écrans principaux à la taille de police normale, aucun texte coupé. Choisir la mise en page selon la taille de fenêtre et le pli, jamais selon le modèle.
+- **Écrans** : aucun défilement sur les écrans principaux à la taille de police normale, aucun texte coupé, même à 200 % (là, `Modifier.tenir()` fait défiler). Lancer `FormatsTest` après tout changement d'écran. Choisir la mise en page selon la taille de fenêtre et le pli, jamais selon le modèle.
 - **Résultats privés** : rien ne s'affiche sur un deuxième écran sans action de l'animateur, sauf l'invitation.
 - **targetSdk 36, pas 37**, tant que l'app ne demande pas `ACCESS_LOCAL_NETWORK` : Android 17 bloque sinon le réseau local, donc les liaisons directes en Wi-Fi.
 - **`applicationId`** `fr.nicolaslinard.esvplive` : définitif.

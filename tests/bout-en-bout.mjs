@@ -148,6 +148,7 @@ async function siteAnime(cle) {
     adb("shell", `am force-stop ${APP}`);
     ouvrirLien(`${SITE}#/rejoindre/${code}`);
     await toucher(o.a, LIAISON_MS);
+    await voir(/pris en compte à \d\d:\d\d/i, LIAISON_MS); // le site compte encore un instant l'app arrêtée
     await contient(site, "#total", "^1 vote\\. 1 participant relié");
   });
   await faire(`${o.nom} : fin de session annoncée dans l'app`, async () => {

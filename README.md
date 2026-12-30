@@ -26,6 +26,7 @@ npm ci && npm run bout-en-bout          # émulateur ↔ site en ligne, sessions
 
 `ESVP_APPAREIL=emulator-5554` choisit l'appareil, `ESVP_NAVIGATEUR=chrome` utilise le Chrome de la machine.
 
+- [Essayer l'app sur émulateur](docs/emulateurs.md) : téléphone, Fold, Flip, tablette, deuxième écran
 - [Publier sur Google Play](docs/publication.md)
 - [Site de l'app](https://njko.github.io/esvp-live3-android/) : présentation, confidentialité et mentions légales (dossier `pages/`)
 - [Consignes pour les agents de code](AGENTS.md)
