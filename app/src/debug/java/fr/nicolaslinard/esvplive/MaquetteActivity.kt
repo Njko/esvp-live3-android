@@ -2,6 +2,7 @@ package fr.nicolaslinard.esvplive
 
 import android.os.Bundle
 import android.os.LocaleList
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -11,13 +12,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
 import fr.nicolaslinard.esvplive.ecrans.Accueil
 import fr.nicolaslinard.esvplive.ecrans.ActionsAccueil
 import fr.nicolaslinard.esvplive.ecrans.ActionsAnimation
@@ -37,6 +41,7 @@ import fr.nicolaslinard.esvplive.ui.Pli
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.ThemeAtelier
 import fr.nicolaslinard.esvplive.ui.suivrePli
+import kotlinx.coroutines.launch
 
 /** adb shell am start -n …/.MaquetteActivity --es ecran animation --es outil humeur --es pli h:400:440 --es langue en */
 class MaquetteActivity : ComponentActivity() {
@@ -52,6 +57,12 @@ class MaquetteActivity : ComponentActivity() {
         val session = Session("K7PX4M", e.getStringExtra("nom") ?: "Rétrospective d’équipe", outil, participants = votes.map { Inscrit("", "", it) },
             historique = if (outil == Outil.ESVP) emptyList() else votes.indices.map { Changement(fin - (17 - it) * 97_000L, compter(votes.take(it + 1), outil)) })
         val simule = e.getStringExtra("pli")?.split(":")?.let { (sens, a, b) -> Pli(sens[0] == 'v', sens.length > 1, a.toInt().dp, b.toInt().dp) }
+        // --ez double true : vrai deuxième écran (externe ou branché), partagé avec l'écran principal.
+        var montres by mutableStateOf(e.getBooleanExtra("montres", false))
+        var reveles by mutableStateOf(e.getBooleanExtra("reveles", false))
+        val dehors: @Composable () -> Unit = { ThemeAtelier { Box(Modifier.fillMaxSize().background(Rouage.surface)) { FaceAuGroupe(VueAnimation(session, 21, false, fin), reveles, Modifier.padding(16.dp).safeDrawingPadding()) } } }
+        val face = if (e.getBooleanExtra("double", false)) Face(listOf(EcranExterne(this, dehors), EcranBranche(this, dehors)), lifecycleScope) else null
+        if (face != null) lifecycleScope.launch { face.etat.collect { Log.i("Face", "$it"); if (!it.ouverte) reveles = false } }
         setContent {
             ThemeAtelier {
                 val reel = suivrePli(this)
@@ -59,11 +70,10 @@ class MaquetteActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(Rouage.surface)) {
                         when (e.getStringExtra("ecran")) {
                             "animation", "face" -> {
-                                var montres by remember { mutableStateOf(e.getBooleanExtra("montres", false)) }
-                                var reveles by remember { mutableStateOf(e.getBooleanExtra("reveles", false)) }
-                                val vue = VueAnimation(session, 21, montres, fin, if (e.hasExtra("face")) e.getBooleanExtra("face", false) else null, reveles)
+                                val double = face?.etat?.collectAsState()?.value
+                                val vue = VueAnimation(session, 21, montres, fin, if (double != null) double.ouverte.takeIf { double.disponible } else if (e.hasExtra("face")) e.getBooleanExtra("face", false) else null, reveles)
                                 if (e.getStringExtra("ecran") == "face") FaceAuGroupe(vue, reveles, Modifier.padding(16.dp).safeDrawingPadding())
-                                else Animation(vue, ActionsAnimation(montrer = { montres = it }, reveler = { reveles = it }), e.getIntExtra("onglet", 0))
+                                else Animation(vue, ActionsAnimation(montrer = { montres = it }, reveler = { reveles = it }, face = { if (it) face?.ouvrir() else face?.fermer() }), e.getIntExtra("onglet", 0))
                             }
                             "vote" -> {
                                 var profil by remember { mutableStateOf(Profil("K7PX4M", nom = session.nom, outil = outil).let { p ->
