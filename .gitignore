@@ -9,5 +9,5 @@ node_modules/
 cle.properties
 *.jks
 *.keystore
-_site/
 .kotlin/
+captures/

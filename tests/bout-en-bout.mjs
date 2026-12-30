@@ -1,140 +1,175 @@
-// Essai réel entre l'app, sur un émulateur ou un téléphone branché (adb), et le site en ligne ouvert dans
-// Chromium : mêmes relais, même liaison WebRTC qu'un atelier. Captures d'écran dans captures/.
-//   1. L'app anime ESVP Live, le site vote.   2. Le site anime Mood Swing, l'app vote.
-//   3. Export CSV, bouton retour et site embarqué.
-
+// Parcours réel : l'app, sur un émulateur, face au site en ligne ouvert dans Chromium. Mêmes relais, même WebRTC
+// qu'un atelier. Pour chaque outil, l'app anime puis participe. Captures dans captures/.
+// ESVP_NAVIGATEUR=chrome : le Chrome de la machine, si celui de Playwright n’est pas installé.
+// ATTENTION : efface les données de l'app sur l'appareil visé.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { _android, chromium } from "playwright";
+import { chromium } from "playwright";
+import { adb, APP, attendre, capturer, langue, lancer, LIAISON_MS, ouvrirLien, pause, retour, saisir, SITE, toucher, voir } from "./telephone.mjs";
 
-const SITE = "https://njko.github.io/esvp-live3/";
-const APP = "fr.nicolaslinard.esvplive";
-const LIAISON_MS = 90_000;
-
-const adb = (...args) => execFileSync("adb", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-mkdirSync("captures", { recursive: true });
-const capturer = (nom) => writeFileSync(`captures/${nom}.png`, execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 64 * 1024 * 1024 }));
-
-async function attendre(quoi, essai, delai = 20_000) {
-  const fin = Date.now() + delai;
-  for (;;) {
-    const resultat = await essai();
-    if (resultat) return resultat;
-    if (Date.now() > fin) throw new Error(`Délai dépassé : ${quoi}`);
-    await pause(500);
-  }
-}
-
-/** Touche un élément de l'écran Android (hors page web) d'après son texte. */
-async function toucherAndroid(motif) {
-  const [x, y] = await attendre(`« ${motif} » à l'écran`, () => {
-    adb("shell", "uiautomator", "dump", "/sdcard/ecran.xml");
-    const noeud = adb("shell", "cat", "/sdcard/ecran.xml").split("<node").find((n) => motif.test(n.match(/ text="([^"]*)"/)?.[1] ?? ""));
-    const b = noeud?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
-    return b && [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
-  });
-  adb("shell", "input", "tap", String(Math.round(x)), String(Math.round(y)));
-}
-
-const ouvrirDansApp = (lien) => adb("shell", `am start -W -a android.intent.action.VIEW -d '${lien}' -n ${APP}/.MainActivity`);
+const navigateur = await chromium.launch({ channel: process.env.ESVP_NAVIGATEUR });
+const onglet = async () => (await navigateur.newContext({ locale: "fr-FR" })).newPage();
 const contient = (page, zone, motif) => page.waitForFunction(([z, m]) => new RegExp(m).test(document.querySelector(z)?.textContent ?? ""), [zone, motif], { timeout: LIAISON_MS });
+const tourner = (n) => adb("shell", `settings put system accelerometer_rotation 0; settings put system user_rotation ${n}`);
 
-const navigateur = await chromium.launch({
-  // Sur la même machine que l'émulateur, l'adresse locale doit être lisible pour une liaison directe.
-  args: ["--disable-features=WebRtcHideLocalIpsWithMdns"],
-});
-const onglet = await (await navigateur.newContext({ locale: "fr-FR" })).newPage();
-let etape = "démarrage";
-try {
-  adb("shell", "pm", "clear", APP);
-  adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
-  const [appareil] = await _android.devices();
-  const app = await (await appareil.webView({ pkg: APP })).page();
-  await app.waitForSelector("#scanner");
-  if ((await app.getAttribute("html", "lang")) !== "fr") await app.click('[data-langue="fr"]');
-  await pause(1500);
-  capturer("1-accueil");
+const OUTILS = {
+  esvp: { nom: "ESVP Live", route: "esvp", un: "EXPLORER", deux: "SHOPPER", lu: /Acheteur.*\b1\b/, csv: /Acheteur,1/, a: /^Explorateur/, b: /^Prisonnier/ },
+  humeur: { nom: "Mood Swing", route: "mood-swing", un: "4", deux: "8", lu: /\b8\b.*\b1\b/, csv: /8,1/, a: /^3$|^Note 3/, b: /^9$|^Note 9/ },
+};
 
-  etape = "le site embarqué est servi par l'app, sans service worker";
-  assert.equal(await app.evaluate(() => fetch("sw.js").then((r) => r.status)), 404);
-  assert.equal(await app.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length)), 0);
+let etape = "";
+const faire = async (nom, action) => {
+  etape = nom;
+  const t = Date.now();
+  await action();
+  console.log(`✓ ${nom} (${Date.now() - t} ms)`);
+};
 
-  etape = "lecteur de QR code";
-  adb("shell", "pm", "grant", APP, "android.permission.CAMERA");
-  await app.click("#scanner");
-  await attendre("le lecteur", () => /CaptureActivity/.test(adb("shell", "dumpsys activity activities | grep -i resumed")));
-  await pause(2500);
-  capturer("lecteur");
-  adb("shell", "input", "keyevent", "BACK");
-  await attendre("le retour à l'app", () => /MainActivity/.test(adb("shell", "dumpsys activity activities | grep -i resumed")));
-
-  etape = "l'app anime, le site vote";
-  await app.evaluate(() => (location.hash = "#/esvp"));
-  await app.fill("#nom", "Rétrospective d’équipe");
-  await app.click("#btn-creer");
-  await app.waitForSelector("#partager");
-  const code = (await app.textContent(".code")).trim();
-  await onglet.goto(`${SITE}#/rejoindre/${code}`);
-  await onglet.click('[data-choix="EXPLORER"]', { timeout: LIAISON_MS });
-  await contient(onglet, "#etat-vote", "pris en compte");
-  await contient(app, "#total", "^1 vote\\.");
-  console.log("✓ vote du site reçu par l'app");
-  await onglet.click('[data-choix="SHOPPER"]');
-  await onglet.waitForSelector('[data-choix="SHOPPER"][aria-pressed="true"]');
-  await contient(onglet, "#etat-vote", "pris en compte");
-  capturer("2-animateur");
-  await app.evaluate(() => document.querySelector(".resultats").scrollIntoView());
-  await pause(500);
-  capturer("3-resultats");
-
-  etape = "l'écran reste allumé pendant l'animation";
-  assert.match(adb("shell", "dumpsys", "window", "windows"), /KEEP_SCREEN_ON/);
-
-  etape = "export CSV";
-  await app.click("#exporter");
-  await toucherAndroid(/^(save|enregistrer)$/i);
-  const csv = await attendre("le fichier CSV", () => {
-    try {
-      return adb("shell", "cat /sdcard/Download/esvp_*.csv 2>/dev/null");
-    } catch {
-      return null;
+async function appAnime(cle) {
+  const o = OUTILS[cle];
+  const site = await onglet();
+  let code;
+  await faire(`${o.nom} : création dans l'app`, async () => {
+    await toucher(new RegExp(`^${o.nom}`));
+    await voir(/^CRÉER LA SESSION$/i);
+    if (cle === "esvp") {
+      await toucher(/^CRÉER LA SESSION$/i);
+      await voir(/^Donnez un nom/);
     }
+    saisir(`Atelier ${cle}`);
+    capturer(`${cle}-1-creation`);
+    await toucher(/^CRÉER LA SESSION$/i);
+    code = (await voir(/^[A-HJ-NP-Z2-9]{6}$/)).texte;
+    capturer(`${cle}-2-invitation`);
   });
-  assert.match(csv, /^\ufeffSession,Date/);
-  assert.match(csv, /Acheteur,1/);
-  console.log("✓ export CSV enregistré");
+  await faire(`${o.nom} : le site vote, l'app compte`, async () => {
+    await site.goto(`${SITE}#/rejoindre/${code}`);
+    await site.click(`[data-choix="${o.un}"]`, { timeout: LIAISON_MS });
+    await contient(site, "#etat-vote", "pris en compte");
+    await voir(/^1 vote\b/);
+  });
+  await faire(`${o.nom} : résultats montrés, vote changé`, async () => {
+    await toucher(/^MONTRER LES RÉSULTATS$/i);
+    await site.click(`[data-choix="${o.deux}"]`);
+    await contient(site, "#etat-vote", "pris en compte");
+    await voir(o.lu);
+    capturer(`${cle}-3-resultats`);
+  });
+  await faire(`${o.nom} : rotation, puis passage en arrière-plan`, async () => {
+    tourner(1);
+    await voir(o.lu);
+    await pause(1000);
+    capturer(`${cle}-4-tourne`);
+    tourner(0);
+    // En arrière-plan, Android coupe le réseau de l'app au bout de quelques secondes : le vote attend son retour.
+    adb("shell", "input keyevent HOME");
+    await pause(8000);
+    await site.click(`[data-choix="${o.un}"]`);
+    lancer();
+    await contient(site, "#etat-vote", "pris en compte");
+    await site.click(`[data-choix="${o.deux}"]`);
+    await voir(o.lu);
+  });
+  await faire(`${o.nom} : app arrêtée puis relancée, le vote est gardé et la liaison revient`, async () => {
+    adb("shell", `am force-stop ${APP}`);
+    await site.click(`[data-choix="${o.un}"]`); // voté sans animateur : doit partir à son retour
+    await contient(site, "#etat-vote", "pas joignable|Envoi");
+    lancer();
+    await toucher(new RegExp(`Reprendre|Atelier ${cle}`));
+    await voir(/^1 vote\b/);
+    await contient(site, "#etat-vote", "pris en compte");
+    await site.click(`[data-choix="${o.deux}"]`);
+    await toucher(/^MONTRER LES RÉSULTATS$/i);
+    await voir(o.lu);
+  });
+  await faire(`${o.nom} : export CSV`, async () => {
+    adb("shell", "rm -f /sdcard/Download/esvp_*.csv /sdcard/Download/*Atelier*.csv");
+    await toucher(/^Autres actions$/);
+    await toucher(/^EXPORTER EN CSV$/i);
+    await toucher(/^(save|enregistrer)$/i);
+    const csv = await attendre("le fichier CSV", () => {
+      try { return adb("shell", "cat /sdcard/Download/*.csv 2>/dev/null"); } catch { return null; }
+    });
+    assert.match(csv, /^\ufeffSession,Date/);
+    assert.match(csv, o.csv);
+  });
+  await faire(`${o.nom} : retour confirmé, puis suppression`, async () => {
+    await voir(/^Autres actions$/);
+    await pause(800);
+    retour();
+    await toucher(/^RESTER$/i);
+    await pause(500);
+    await toucher(/^Autres actions$/);
+    await toucher(/^SUPPRIMER LA SESSION$/i);
+    await voir(/^Supprimer la session\s\?$/);
+    await pause(500);
+    capturer(`${cle}-5-supprimer`);
+    await toucher(/^SUPPRIMER LA SESSION$/);
+    await voir(/^SCANNER LE QR CODE$/i);
+    await contient(site, "h1", "terminée");
+  });
+  await site.context().close();
+}
 
-  etape = "retour pendant l'animation";
-  await pause(1500);
-  adb("shell", "input", "keyevent", "BACK");
-  await toucherAndroid(/^(rester|stay)$/i);
-  assert.match(app.url(), /#\/animer\//);
-  adb("shell", "input", "keyevent", "BACK");
-  await toucherAndroid(/^(quitter|leave)$/i);
-  await app.waitForFunction(() => !location.hash.startsWith("#/animer/"));
-  console.log("✓ retour confirmé avant de quitter l'animation");
+async function siteAnime(cle) {
+  const o = OUTILS[cle];
+  const site = await onglet();
+  await site.goto(`${SITE}#/${o.route}`);
+  await site.fill("#nom", "Atelier du site");
+  await site.click("#btn-creer");
+  const code = (await site.textContent(".code")).trim();
+  await faire(`${o.nom} : l'app rejoint par ${cle === "esvp" ? "code" : "lien"} et vote`, async () => {
+    if (cle === "esvp") {
+      await toucher(/^Code de la session$/);
+      saisir(code);
+    } else ouvrirLien(`${SITE}#/rejoindre/${code}`);
+    await toucher(o.a, LIAISON_MS);
+    await voir(/pris en compte à \d\d:\d\d/i);
+    await contient(site, "#total", "^1 vote\\.");
+    await pause(800);
+    capturer(`${cle}-6-vote`);
+  });
+  await faire(`${o.nom} : vote changé, écran tourné, un seul votant`, async () => {
+    tourner(1);
+    await pause(1500);
+    await toucher(o.b);
+    await voir(/pris en compte à \d\d:\d\d/i);
+    capturer(`${cle}-7-vote-tourne`);
+    tourner(0);
+    await contient(site, "#total", "^1 vote\\.");
+  });
+  await faire(`${o.nom} : app arrêtée puis revenue, toujours un seul votant`, async () => {
+    adb("shell", `am force-stop ${APP}`);
+    ouvrirLien(`${SITE}#/rejoindre/${code}`);
+    await toucher(o.a, LIAISON_MS);
+    await contient(site, "#total", "^1 vote\\. 1 participant relié");
+  });
+  await faire(`${o.nom} : fin de session annoncée dans l'app`, async () => {
+    await site.click("#supprimer");
+    await site.click("#confirmer");
+    await voir(/^La session est terminée$/i, LIAISON_MS);
+    capturer(`${cle}-8-terminee`);
+    await toucher(/^RETOUR À L’ACCUEIL$/i);
+    await voir(/^SCANNER LE QR CODE$/i);
+  });
+  await site.context().close();
+}
 
-  etape = "le site anime, l'app vote";
-  await onglet.goto(`${SITE}#/mood-swing`);
-  await onglet.fill("#nom", "Atelier produit");
-  await onglet.click("#btn-creer");
-  const code2 = (await onglet.textContent(".code")).trim();
-  ouvrirDansApp(`${SITE}#/rejoindre/${code2}`);
-  await app.click('[data-choix="8"]', { timeout: LIAISON_MS });
-  await contient(app, "#etat-vote", "pris en compte");
-  await contient(onglet, "#total", "^1 vote\\.");
-  await pause(1000);
-  capturer("4-participant");
-  console.log("✓ vote de l'app reçu par le site");
+try {
+  adb("shell", `pm clear ${APP}`);
+  langue("fr");
+  tourner(0);
+  lancer();
+  await voir(/^SCANNER LE QR CODE$/i, 60_000);
+  capturer("0-accueil");
+  for (const cle of (process.env.ESVP_OUTIL ?? "esvp,humeur").split(",")) {
+    await appAnime(cle);
+    await siteAnime(cle);
+  }
 } catch (e) {
-  capturer("echec");
-  await onglet.screenshot({ path: "captures/echec-site.png" });
-  console.error(`✗ ${etape}`);
-  console.error(e);
   process.exitCode = 1;
+  capturer("echec");
+  console.error(`✗ ${etape}\n`, e);
 } finally {
+  tourner(0);
   await navigateur.close();
-  process.exit();
 }

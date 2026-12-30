@@ -5,6 +5,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -57,43 +61,52 @@ class ActionsAccueil(
     val reprendre: () -> Unit = {}, val aide: () -> Unit = {},
 )
 
-/** Deux gestes : rejoindre, ou animer. [derniere] : nom de la dernière session de cet appareil. */
+/** Deux gestes : rejoindre, ou animer. [sessions] : noms des sessions de cet appareil, la dernière d'abord. */
 @Composable
-fun Accueil(saisie: String, erreur: Boolean, derniere: String?, a: ActionsAccueil) {
+fun Accueil(saisie: String, erreur: Boolean, sessions: List<String>, a: ActionsAccueil) {
     Volets(
         premier = { forme ->
-            Column(Modifier.fillMaxSize()) {
-                Marque(a)
-                if (forme != Forme.TABLE) {
-                    Spacer(Modifier.weight(1f))
-                    Titre(Modifier)
+            Serrable { serre ->
+                Column(Modifier.fillMaxSize()) {
+                    if (!serre) Marque(a)
+                    if (!serre && forme != Forme.TABLE) {
+                        Spacer(Modifier.weight(1f))
+                        Titre(Modifier)
+                    }
+                    if (!serre) Spacer(Modifier.weight(1f))
+                    Rejoindre(saisie, erreur, serre, a)
+                    if (!serre) Spacer(Modifier.weight(1f))
                 }
-                Spacer(Modifier.weight(1f))
-                Rejoindre(saisie, erreur, a)
-                Spacer(Modifier.weight(1f))
             }
         },
         second = { forme ->
-            Column(Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp), Arrangement.spacedBy(12.dp)) {
-                Animer(derniere, a, Modifier.weight(1f))
+            Serrable { serre ->
+                if (!serre) Animer(sessions, a, Modifier.fillMaxSize().padding(top = if (forme == Forme.LIGNE) 56.dp else 0.dp))
             }
         },
     ) { forme ->
-        Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (forme == Forme.PETIT) 4.dp else 12.dp)) {
+        Serrable { serre -> Column(Modifier.fillMaxSize(), Arrangement.spacedBy(if (forme == Forme.PETIT) 4.dp else 12.dp)) {
             if (forme == Forme.PETIT) {
-                Rejoindre(saisie, erreur, a)
-                Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+                Rejoindre(saisie, erreur, serre, a)
+                if (!serre) Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
                     for (o in Outil.entries) Levier(stringResource(nomOutil(o)), { a.creer(o) }, Modifier.weight(1f).fillMaxHeight())
                 }
             } else {
-                Marque(a)
-                Titre(Modifier.weight(.55f))
-                Rejoindre(saisie, erreur, a)
-                Animer(derniere, a, Modifier.weight(1f))
+                if (!serre) {
+                    Marque(a)
+                    Titre(Modifier.weight(.55f))
+                }
+                Rejoindre(saisie, erreur, serre, a)
+                if (!serre) Animer(sessions, a, Modifier.weight(1f))
             }
-        }
+        } }
     }
 }
+
+/** Clavier ouvert et peu de place : il ne reste que le champ du code, jamais recréé pour garder la saisie. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Serrable(contenu: @Composable (Boolean) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) { contenu(WindowInsets.isImeVisible && maxHeight < 440.dp) }
 
 @Composable
 private fun Marque(a: ActionsAccueil) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -108,9 +121,9 @@ private fun Titre(modifier: Modifier) = Box(modifier, contentAlignment = Alignme
 }
 
 @Composable
-private fun Rejoindre(saisie: String, erreur: Boolean, a: ActionsAccueil) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-    Levier(stringResource(R.string.scanner), a.scanner, Modifier.fillMaxWidth().heightIn(min = 56.dp), Genre.LAITON, R.drawable.ic_scanner, taille = 20.sp)
-    Cote(stringResource(R.string.ou_code), Modifier.align(Alignment.CenterHorizontally))
+private fun Rejoindre(saisie: String, erreur: Boolean, serre: Boolean, a: ActionsAccueil) = Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+    if (!serre) Levier(stringResource(R.string.scanner), a.scanner, Modifier.fillMaxWidth().heightIn(min = 56.dp), Genre.LAITON, R.drawable.ic_scanner, taille = 20.sp)
+    Cote(stringResource(if (serre) R.string.rejoindre_code else R.string.ou_code), Modifier.align(Alignment.CenterHorizontally))
     ChampCode(saisie, erreur, a.saisir)
     if (erreur) Text(stringResource(R.string.rejoindre_erreur), color = Rouage.signal, style = courant(15.sp, FontWeight.Bold))
 }
@@ -123,7 +136,7 @@ private fun ChampCode(saisie: String, erreur: Boolean, saisir: (String) -> Unit)
         saisie, { saisir(it.uppercase().filter { c -> c in 'A'..'Z' || c in '0'..'9' }.take(6)) },
         Modifier.fillMaxWidth().semantics { contentDescription = description },
         singleLine = true, cursorBrush = SolidColor(androidx.compose.ui.graphics.Color.Transparent),
-        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, false, KeyboardType.Ascii, ImeAction.Go),
+        keyboardOptions = KeyboardOptions(KeyboardCapitalization.Characters, autoCorrectEnabled = false, KeyboardType.Ascii, ImeAction.Go),
         decorationBox = {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(6) { i ->
@@ -138,7 +151,7 @@ private fun ChampCode(saisie: String, erreur: Boolean, saisir: (String) -> Unit)
 }
 
 @Composable
-private fun Animer(derniere: String?, a: ActionsAccueil, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(8.dp)) {
+private fun Animer(sessions: List<String>, a: ActionsAccueil, modifier: Modifier) = Column(modifier, Arrangement.spacedBy(8.dp)) {
     Cote(stringResource(R.string.animer))
     for (o in Outil.entries) Row(
         Modifier.weight(1f, false).heightIn(max = 220.dp).fillMaxSize().plaque().clickable(role = Role.Button) { a.creer(o) }.padding(24.dp, 8.dp),
@@ -150,8 +163,8 @@ private fun Animer(derniere: String?, a: ActionsAccueil, modifier: Modifier) = C
         }
         Emblème(o, Modifier.padding(vertical = 4.dp).fillMaxHeight().heightIn(max = 88.dp).width(64.dp))
     }
-    if (derniere != null) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = a.reprendre), verticalAlignment = Alignment.CenterVertically) {
-        Text(derniere, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = courant())
+    if (sessions.isNotEmpty()) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = a.reprendre), verticalAlignment = Alignment.CenterVertically) {
+        Text(if (sessions.size == 1) sessions[0] else "${sessions[0]} + ${sessions.size - 1}", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis, style = courant())
         Text(stringResource(R.string.reprendre).uppercase(), color = Rouage.laiton, style = affiche(18.sp))
     }
 }

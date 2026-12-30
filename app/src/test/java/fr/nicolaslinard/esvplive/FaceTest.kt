@@ -9,7 +9,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FaceTest {
-    private class Fausse(libre: Boolean = true, val refus: Boolean = false) : Sortie {
+    private class Fausse(libre: Boolean = true, val refus: Boolean = false, override val aussitot: Boolean = false) : Sortie {
         override val disponible = MutableStateFlow(libre)
         var ouverte = {}; var finie: (Throwable?) -> Unit = {}; var fermetures = 0
         override fun ouvrir(ouverte: () -> Unit, finie: (Throwable?) -> Unit): () -> Unit {
@@ -45,5 +45,10 @@ class FaceTest {
     @Test fun absentPuisBranche() { val externe = Fausse(libre = false); val branche = Fausse(libre = false); essai(externe, branche) { f ->
         f.ouvrir(); assertEquals(Face.Etat(), f.etat.value)
         branche.disponible.value = true; f.ouvrir(); branche.ouverte(); assertEquals(Face.Etat(true, ouverte = true), f.etat.value)
+    } }
+
+    @Test fun lEcranBrancheSOuvreDOffice() { val s = Fausse(libre = false, aussitot = true); essai(s) { f ->
+        s.disponible.value = true; s.ouverte(); assertEquals(true, f.etat.value.ouverte)
+        f.fermer(); assertEquals(Face.Etat(true), f.etat.value) // éteint à la main : ne se rallume pas seul
     } }
 }

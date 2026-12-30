@@ -82,7 +82,7 @@ class MaquetteActivity : ComponentActivity() {
                             }
                             else -> {
                                 var saisie by remember { mutableStateOf(e.getStringExtra("saisie").orEmpty()) }
-                                Accueil(saisie, false, "Atelier produit", ActionsAccueil(saisir = { saisie = it }))
+                                Accueil(saisie, false, listOf("Atelier produit"), ActionsAccueil(saisir = { saisie = it }))
                             }
                         }
                     }

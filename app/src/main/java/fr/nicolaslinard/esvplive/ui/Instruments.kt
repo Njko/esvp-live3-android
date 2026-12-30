@@ -3,9 +3,11 @@ package fr.nicolaslinard.esvplive.ui
 import android.text.format.DateFormat
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -120,10 +121,19 @@ fun Manometre(valeur: Double?, affiche: String, description: String, modifier: M
 @Composable
 fun Roue(votes: Int, relies: Int, legende: String, description: String, modifier: Modifier = Modifier) {
     val cran by animateFloatAsState(votes * 9f, spring(0.38f, 160f), label = "cran")
+    // Chaque arrivée et chaque vote lancent une onde : le groupe voit qu'il compte, sans rien savoir du choix.
+    val onde = remember { Animatable(1f) }
+    val vus = remember { intArrayOf(votes, relies) }
+    LaunchedEffect(votes, relies) {
+        val plus = votes > vus[0] || relies > vus[1]
+        vus[0] = votes; vus[1] = relies
+        if (plus) { onde.snapTo(0f); onde.animateTo(1f, tween(900, easing = LinearOutSlowInEasing)) }
+    }
     val mesure = rememberTextMeasurer()
     Canvas(modifier.aspectRatio(1f).semantics { contentDescription = description }) {
         val u = size.minDimension / 100
         val c = center
+        if (onde.value < 1f) drawCircle(Rouage.laiton, (40 + 10 * onde.value) * u, c, 1 - onde.value, Stroke(2.5f * u * (1 - onde.value)))
         drawCircle(Rouage.creux, 40 * u, c)
         drawCircle(Rouage.trait, 40 * u, c, style = Stroke(2 * u))
         rotate(cran, c) {

@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.nicolaslinard.esvplive.R
@@ -162,7 +163,7 @@ fun Levier(
     Row(
         modifier
             .alpha(if (actif) 1f else .45f)
-            .offset(y = if (presse) 1.dp else 0.dp)
+            .offset { IntOffset(0, if (presse) 1.dp.roundToPx() else 0) }
             .defaultMinSize(minHeight = 48.dp)
             .clip(forme)
             .background(fond)

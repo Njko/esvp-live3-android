@@ -4,12 +4,14 @@ package fr.nicolaslinard.esvplive
 
 import android.app.Presentation
 import android.content.Context
+import android.content.res.Configuration
 import android.hardware.display.DisplayManager
 import android.os.Binder
 import android.view.Display
 import android.view.View
 import android.view.WindowManager.LayoutParams
 import androidx.activity.ComponentActivity
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
@@ -35,6 +37,8 @@ import kotlinx.coroutines.launch
 /** Un deuxième écran que le groupe peut regarder. [ouvrir] rend de quoi le fermer ; tout passe par le fil principal. */
 interface Sortie {
     val disponible: Flow<Boolean>
+    /** À ouvrir dès qu'elle apparaît, sans attendre un appui. */
+    val aussitot: Boolean get() = false
     fun ouvrir(ouverte: () -> Unit, finie: (Throwable?) -> Unit): () -> Unit
 }
 
@@ -54,14 +58,20 @@ class Face(private val sorties: List<Sortie>, scope: CoroutineScope) {
     init {
         sorties.forEachIndexed { i, s ->
             scope.launch {
-                s.disponible.catch { emit(false) }.collect { libre -> libres[i] = libre; interne.update { it.copy(disponible = libres.any { l -> l }) } }
+                s.disponible.catch { emit(false) }.collect { libre ->
+                    val nouvelle = libre && !libres[i]
+                    libres[i] = libre
+                    interne.update { it.copy(disponible = libres.any { l -> l }) }
+                    if (nouvelle && s.aussitot) ouvrir(s)
+                }
             }
         }
     }
 
-    fun ouvrir() {
-        if (fermerSortie != null) return
-        val sortie = sorties.getOrNull(libres.indexOfFirst { it }) ?: return
+    fun ouvrir() = ouvrir(sorties.getOrNull(libres.indexOfFirst { it }))
+
+    private fun ouvrir(sortie: Sortie?) {
+        if (sortie == null || fermerSortie != null) return
         val numero = ++essai
         interne.update { it.copy(echec = false) }
         var finieAussitot = false
@@ -98,7 +108,7 @@ class EcranExterne(private val activite: ComponentActivity, private val contenu:
     override fun ouvrir(ouverte: () -> Unit, finie: (Throwable?) -> Unit): () -> Unit {
         var fermee = false
         var presente: WindowAreaSessionPresenter? = null
-        controleur.presentContentOnWindowArea(jeton ?: error("écran externe absent"), activite, activite.mainExecutor, object : WindowAreaPresentationSessionCallback {
+        controleur.presentContentOnWindowArea(jeton ?: error("écran externe absent"), activite, ContextCompat.getMainExecutor(activite), object : WindowAreaPresentationSessionCallback {
             override fun onSessionStarted(session: WindowAreaSessionPresenter) {
                 if (fermee) return session.close()
                 presente = session
@@ -111,9 +121,13 @@ class EcranExterne(private val activite: ComponentActivity, private val contenu:
     }
 }
 
-/** Écran branché, télévision ou projecteur : l'affichage secondaire ordinaire d'Android. */
+/**
+ * Écran branché, télévision ou projecteur : l'affichage secondaire ordinaire d'Android. Ouvert d'office : sinon, Android
+ * y recopie l'écran de l'animateur, résultats privés compris.
+ */
 class EcranBranche(private val activite: ComponentActivity, private val contenu: @Composable () -> Unit) : Sortie {
     private val ecrans = activite.getSystemService(DisplayManager::class.java)
+    override val aussitot = true
     private fun ecran(): Display? = ecrans.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
 
     override val disponible = callbackFlow {
@@ -144,8 +158,10 @@ class EcranBranche(private val activite: ComponentActivity, private val contenu:
     }
 }
 
-/** Contenu Compose hors de la fenêtre de l'activité, mais lié à sa vie. */
-private fun vue(contexte: Context, activite: ComponentActivity, contenu: @Composable () -> Unit): View = ComposeView(contexte).apply {
+/** Contenu Compose hors de la fenêtre de l'activité, mais lié à sa vie et dans sa langue : Android donne celle du téléphone. */
+private fun vue(contexte: Context, activite: ComponentActivity, contenu: @Composable () -> Unit): View = ComposeView(
+    contexte.createConfigurationContext(Configuration(contexte.resources.configuration).apply { setLocales(activite.resources.configuration.locales) }),
+).apply {
     setViewTreeLifecycleOwner(activite); setViewTreeSavedStateRegistryOwner(activite)
     setContent(contenu)
 }

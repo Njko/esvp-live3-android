@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import fr.nicolaslinard.esvplive.Adresses
 import fr.nicolaslinard.esvplive.R
 import fr.nicolaslinard.esvplive.session.Outil
 import fr.nicolaslinard.esvplive.session.Session
@@ -113,11 +114,13 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
                     Compteurs(v, Modifier.weight(1f))
                     Outils(v, a)
                 }
+                v.alerte?.let { Alerte(it) }
                 Resultats(v, a, Modifier.weight(1f))
             }
         },
     ) { forme ->
         if (forme == Forme.PETIT) return@Volets Column(Modifier.fillMaxSize()) {
+            v.alerte?.let { Alerte(it) }
             FaceAuGroupe(v, v.montres, Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { // sur une ligne, la fin serait coupée
@@ -133,6 +136,7 @@ fun Animation(v: VueAnimation, a: ActionsAnimation, ongletInitial: Int = 0) {
         val portee = rememberCoroutineScope()
         Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
             BarreSession(v, a, complete = true)
+            v.alerte?.let { Alerte(it) }
             Onglets(pages.currentPage) { portee.launch { pages.animateScrollToPage(it) } }
             HorizontalPager(pages, Modifier.weight(1f), pageSpacing = 16.dp, beyondViewportPageCount = 1) {
                 if (it == 0) Invitation(v, a, Genre.LAITON, Modifier.fillMaxSize()) else Resultats(v, a, Modifier.fillMaxSize())
@@ -183,17 +187,17 @@ private fun Invitation(v: VueAnimation, a: ActionsAnimation, genre: Genre, modif
     @Composable
     fun Details(m: Modifier) = Column(m, Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         CodeSession(v.session.code, Modifier.fillMaxWidth())
-        Text(stringResource(R.string.consigne, SITE_AFFICHE), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
+        Text(stringResource(R.string.consigne, Adresses.SITE_AFFICHE), color = Rouage.encreDouce, style = courant(16.sp), textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Levier(stringResource(R.string.partager), a.partager, Modifier.weight(1f), genre, R.drawable.ic_partager.takeUnless { etroit })
             BoutonIcone(R.drawable.ic_copier, stringResource(R.string.copier), a.copier)
         }
     }
     if (large) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        CodeQr(lienInvitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
+        CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
         Details(Modifier.weight(1f))
     } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-        CodeQr(lienInvitation(v.session.code), stringResource(R.string.animation_qr), Modifier.weight(1f, false))
+        CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.weight(1f, false))
         Details(Modifier)
     }
 }
@@ -276,6 +280,7 @@ private fun Releve(v: VueAnimation, modifier: Modifier) = BoxWithConstraints(mod
 @Composable
 private fun Commandes(v: VueAnimation, a: ActionsAnimation) = Column(Modifier.fillMaxSize(), Arrangement.spacedBy(8.dp)) {
     BarreSession(v, a, complete = true)
+    v.alerte?.let { Alerte(it) }
     Row(Modifier.weight(1f), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         RoueDesVotes(v, Modifier.weight(1f))
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
@@ -300,13 +305,13 @@ fun FaceAuGroupe(v: VueAnimation, reveles: Boolean, modifier: Modifier = Modifie
         val cote = if (large) min(maxHeight, maxWidth * .55f) else if (maxHeight < 560.dp) min(maxWidth, maxHeight - maxWidth * .4f) else min(maxWidth, maxHeight * .52f)
         val roue = large || maxHeight >= 560.dp // plus petit, elle prendrait la place du QR code
         if (large) Row(Modifier.fillMaxSize(), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            CodeQr(lienInvitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
+            CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
             Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.spacedBy(8.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
                 CodeSession(v.session.code, Modifier.fillMaxWidth())
                 RoueDesVotes(v, Modifier.weight(1f, false).heightIn(max = 260.dp))
             }
         } else Column(Modifier.fillMaxSize(), Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
-            CodeQr(lienInvitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
+            CodeQr(Adresses.invitation(v.session.code), stringResource(R.string.animation_qr), Modifier.size(cote))
             CodeSession(v.session.code, Modifier.fillMaxWidth())
             if (roue) RoueDesVotes(v, Modifier.weight(1f, false).heightIn(max = 320.dp))
         }

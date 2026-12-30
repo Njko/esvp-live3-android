@@ -1,6 +1,8 @@
 package fr.nicolaslinard.esvplive.ui
 
 import android.app.Activity
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,11 +21,14 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -91,32 +96,47 @@ fun Volets(
         Forme.PILE -> min(maxWidth, maxHeight / 2)
         else -> min(maxWidth, maxHeight)
     }
+    // Déplier ouvre les volets comme un livre, autour de la charnière ; poser à demi plié les dresse. Rien à la première image.
+    val dejaVu = remember { booleanArrayOf(false) }
+    val ouverture = remember(forme) { Animatable(if (dejaVu[0]) 0f else 1f) }
+    LaunchedEffect(forme) { dejaVu[0] = true; ouverture.animateTo(1f, spring(.7f, 170f)) }
+    fun Modifier.charniere(premier: Boolean?) = graphicsLayer {
+        val reste = 1f - ouverture.value
+        if (reste == 0f) return@graphicsLayer
+        cameraDistance = 14f * density
+        alpha = (1f - reste).coerceIn(0f, 1f)
+        when {
+            premier == null || forme == Forme.UNE || forme == Forme.PETIT -> { scaleX = 1f - .08f * reste; scaleY = scaleX }
+            forme == Forme.LIGNE -> { transformOrigin = TransformOrigin(if (premier) 1f else 0f, .5f); rotationY = if (premier) 50f * reste else -50f * reste }
+            else -> { transformOrigin = TransformOrigin(.5f, if (premier) 1f else 0f); rotationX = if (premier) -50f * reste else 50f * reste }
+        }
+    }
     val densite = LocalDensity.current
     val agrandie = Density(densite.density, densite.fontScale * (cote / 420.dp).coerceIn(1f, 1.4f))
     @Composable
-    fun Volet(cotes: WindowInsetsSides, taille: Modifier, contenu: @Composable (Forme) -> Unit) =
-        Box(taille.windowInsetsPadding(WindowInsets.safeDrawing.only(cotes)).padding(PaddingValues(marge, 8.dp))) {
+    fun Volet(cotes: WindowInsetsSides, taille: Modifier, premier: Boolean?, contenu: @Composable (Forme) -> Unit) =
+        Box(taille.charniere(premier).windowInsetsPadding(WindowInsets.safeDrawing.only(cotes)).padding(PaddingValues(marge, 8.dp))) {
             CompositionLocalProvider(LocalDensity provides agrandie) { contenu(forme) }
         }
     when (forme) {
-        Forme.UNE, Forme.PETIT -> Volet(WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical, Modifier.fillMaxSize(), seul)
+        Forme.UNE, Forme.PETIT -> Volet(WindowInsetsSides.Horizontal + WindowInsetsSides.Vertical, Modifier.fillMaxSize(), null, seul)
         Forme.LIGNE -> {
             val auPli = pli?.takeIf { it.vertical && it.debut >= VOLET_MIN && maxWidth - it.fin >= VOLET_MIN }
             val moitie = maxWidth / 2
             Row(Modifier.fillMaxSize()) {
-                Volet(WindowInsetsSides.Start + WindowInsetsSides.Vertical, Modifier.width(auPli?.debut ?: moitie).fillMaxHeight(), premier)
+                Volet(WindowInsetsSides.Start + WindowInsetsSides.Vertical, Modifier.width(auPli?.debut ?: moitie).fillMaxHeight(), true, premier)
                 if (auPli != null) Spacer(Modifier.width(auPli.fin - auPli.debut))
-                Volet(WindowInsetsSides.End + WindowInsetsSides.Vertical, Modifier.weight(1f).fillMaxHeight(), second)
+                Volet(WindowInsetsSides.End + WindowInsetsSides.Vertical, Modifier.weight(1f).fillMaxHeight(), false, second)
             }
         }
         Forme.PILE -> Column(Modifier.fillMaxSize()) {
-            Volet(WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), premier)
-            Volet(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), second)
+            Volet(WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), true, premier)
+            Volet(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), false, second)
         }
         Forme.TABLE -> Column(Modifier.fillMaxSize()) {
-            Volet(WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.height(pli!!.debut).fillMaxWidth(), premier)
+            Volet(WindowInsetsSides.Top + WindowInsetsSides.Horizontal, Modifier.height(pli!!.debut).fillMaxWidth(), true, premier)
             Spacer(Modifier.height(pli.fin - pli.debut))
-            Volet(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), second)
+            Volet(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal, Modifier.weight(1f).fillMaxWidth(), false, second)
         }
     }
 }

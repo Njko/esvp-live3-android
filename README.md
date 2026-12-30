@@ -4,28 +4,27 @@ L'application Android d'[ESVP Live et Mood Swing](https://njko.github.io/esvp-li
 
 L'app et le site participent aux mêmes sessions. On peut animer depuis l'app avec des participants sur le site, ou l'inverse, sans compte et jusqu'à 40 participants.
 
-En plus du site, l'app :
+L'app est entièrement native (Kotlin et Jetpack Compose). Elle reprend le protocole du site et :
 
+- s'adapte à tous les écrans : téléphone, tablette, Fold, Flip, fenêtre partagée ;
+- montre l'invitation, puis les résultats, sur un écran branché ou sur l'écran externe d'un pliable, avec « Face au groupe » ;
 - rejoint une session en scannant son QR code ;
-- partage l'invitation par messagerie ou par e-mail ;
-- enregistre l'export CSV dans le dossier de votre choix ;
-- garde l'écran allumé pendant l'animation et demande confirmation avant de la quitter.
+- partage l'invitation et enregistre l'export CSV où vous voulez ;
+- garde l'écran allumé pendant l'animation.
+
+En arrière-plan, Android coupe le réseau de l'app au bout de quelques secondes : les votes attendent sur les téléphones des participants et arrivent au retour de l'animateur.
 
 ## Développement
 
-Il faut un JDK 17 ou plus récent et le SDK Android 36.
+Il faut un JDK 17 ou plus récent et le SDK Android 37.
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug   # tests et analyse
 ./gradlew installDebug                  # installe l'app sur un appareil branché
-npm ci && npm run bout-en-bout          # app branchée ↔ site en ligne, sessions réelles
+npm ci && npm run bout-en-bout          # émulateur ↔ site en ligne, sessions réelles ; efface les données de l'app
 ```
 
-Le dossier `app/src/main/assets/site/` est une copie du dossier `site/` d'[esvp-live3](https://github.com/Njko/esvp-live3). Pour la mettre à jour :
-
-```bash
-outils/synchroniser-site.sh ../esvp-live3
-```
+`ESVP_APPAREIL=emulator-5554` choisit l'appareil, `ESVP_NAVIGATEUR=chrome` utilise le Chrome de la machine.
 
 - [Publier sur Google Play](docs/publication.md)
 - [Site de l'app](https://njko.github.io/esvp-live3-android/) : présentation, confidentialité et mentions légales (dossier `pages/`)
