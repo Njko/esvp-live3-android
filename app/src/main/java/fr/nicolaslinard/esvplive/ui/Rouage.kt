@@ -87,7 +87,7 @@ private val Courant = FontFamily(
     Font(R.font.alegreya_sans_500, FontWeight.Medium),
     Font(R.font.alegreya_sans_700, FontWeight.Bold),
 )
-private val Machine = FontFamily(Font(R.font.plex_mono_500, FontWeight.Medium))
+private val Machine = FontFamily(Font(R.font.esvp_mono_500, FontWeight.Medium))
 
 fun affiche(taille: TextUnit, poids: Int = 700) =
     TextStyle(fontFamily = Affiche, fontWeight = FontWeight(poids), fontSize = taille, lineHeight = 1.05.em, letterSpacing = 0.01.em)

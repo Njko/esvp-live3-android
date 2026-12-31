@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -91,7 +92,8 @@ class FormatsTest {
             historique = if (outil == Outil.ESVP) emptyList() else votes.indices.map { Changement(fin - (17 - it) * 97_000L, compter(votes.take(it + 1), outil)) })
     }
 
-    private val ecrans = buildList {
+    private val alertes = listOf(R.string.alerte_liaison, R.string.alerte_sauvegarde, R.string.alerte_reseau, R.string.alerte_complet, R.string.alerte_relais)
+    private val ecrans by lazy { buildList {
         add(Ecran("accueil", true) { Accueil("", false, listOf(nom, "x"), ActionsAccueil()) })
         add(Ecran("accueil, code faux", true) { Accueil("K7PX0O", true, emptyList(), ActionsAccueil()) })
         for (m in Message.entries) add(Ecran("attente $m") { Attente(m, "K7PX4M", {}, {}) })
@@ -99,8 +101,10 @@ class FormatsTest {
             val s = session(o)
             add(Ecran("création $o", true) { Creation(o, {}) { true } })
             add(Ecran("inviter $o") { Animation(VueAnimation(s, 21, false, fin, false), ActionsAnimation()) })
-            add(Ecran("résultats $o, alerte") { Animation(VueAnimation(s, 21, true, fin, null, alerte = androidx.compose.ui.res.stringResource(R.string.alerte_complet)), ActionsAnimation(), 1) })
-            add(Ecran("inviter $o, alerte") { Animation(VueAnimation(s, 21, false, fin, null, alerte = androidx.compose.ui.res.stringResource(R.string.alerte_complet)), ActionsAnimation()) })
+            for (alerte in alertes) {
+                add(Ecran("résultats $o, ${regle.activity.resources.getResourceEntryName(alerte)}") { Animation(VueAnimation(s, 21, true, fin, null, alerte = stringResource(alerte)), ActionsAnimation(), 1) })
+                add(Ecran("inviter $o, ${regle.activity.resources.getResourceEntryName(alerte)}") { Animation(VueAnimation(s, 21, false, fin, null, alerte = stringResource(alerte)), ActionsAnimation()) })
+            }
             for (montres in listOf(false, true)) add(Ecran("résultats $o $montres") { Animation(VueAnimation(s, 21, montres, fin, montres), ActionsAnimation(), 1) })
             for (choix in listOf(null, o.choix.last())) for (statut in listOf(Statut.RELIE, Statut.ABSENT)) {
                 val p = Profil("K7PX4M", nom = nom, outil = o).let { p -> if (choix == null) p else p.voter(choix).let { it.copy(recu = it.envoye, recuA = fin) } }
@@ -110,7 +114,7 @@ class FormatsTest {
                 FaceAuGroupe(VueAnimation(s, 21, false, fin), reveles, Modifier.padding(16.dp).safeDrawingPadding())
             })
         }
-    }
+    } }
 
     @Test fun policeNormale() = verifier(1f)
     @Test fun policeAgrandie() = verifier(1.3f)

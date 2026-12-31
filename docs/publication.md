@@ -3,7 +3,7 @@
 ## Fabriquer le fichier à envoyer
 
 1. Placer la clé d'envoi (`envoi.jks`) et `cle.properties` à la racine du dépôt. Ils ne sont pas versionnés.
-2. Augmenter `versionCode` et `versionName` dans `app/build.gradle.kts`.
+2. Dans `app/build.gradle.kts`, augmenter `versionCode` et `versionName`, sauf pour le premier envoi, qui part avec `versionCode` 1.
 3. Lancer `./gradlew bundleRelease`. Le fichier est `app/build/outputs/bundle/release/app-release.aab`.
 
 `cle.properties` contient :
@@ -54,6 +54,12 @@ La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'ap
 > • Créez une session et montrez le QR code ou le code à six caractères.
 > • Les participants votent depuis l'app, ou depuis un navigateur sans rien installer.
 > • Exportez les résultats au format CSV.
+>
+> PENSÉE POUR ANDROID
+> • Téléphones, téléphones pliables et tablettes : l'écran s'organise selon la place disponible.
+> • Sur un écran large, l'invitation et les résultats s'affichent côte à côte.
+> • Un téléphone pliable posé à demi plié montre l'invitation en haut et vos commandes en bas.
+> • Le lecteur de QR code est intégré.
 > • Interface en français et en anglais.
 >
 > RESPECTUEUX DE CHACUN
@@ -66,6 +72,16 @@ La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'ap
 > • 40 participants au maximum par session.
 > • L'app de l'animateur doit rester ouverte pendant l'atelier.
 > • Certains réseaux d'entreprise bloquent les liaisons directes entre appareils : faites un essai avant votre atelier.
+
+**Captures** : dans [play/captures](play/captures), prises sur émulateur avec des données fictives. Les reprendre si un de ces écrans change.
+
+| Dossier | Champ de la Play Console | Images |
+| --- | --- | --- |
+| `telephone/` | Téléphone | 6, en 1080 × 1920 |
+| `tablette-7/` | Tablette 7 pouces | 4, en 1920 × 1080, sur un pliable ouvert |
+| `tablette-10/` | Tablette 10 pouces | 4, en 1920 × 1080 |
+
+Ne pas annoncer l'affichage simultané sur les deux écrans d'un pliable : il n'a pas été essayé sur un vrai appareil.
 
 ## Ouvrir les invitations directement dans l'app
 

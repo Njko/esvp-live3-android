@@ -2,9 +2,12 @@ package fr.nicolaslinard.esvplive.session
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -14,6 +17,11 @@ import kotlinx.coroutines.launch
 sealed class Seance(val code: String, private val scope: CoroutineScope, private val ouvrir: suspend () -> Liaison) {
     private var liaison: Liaison? = null
     private var fermee = false
+    private var guet: Job? = null
+
+    private val _isolee = MutableStateFlow(false)
+    /** Aucun relais ne répond depuis un moment : personne ne peut entrer. Une coupure de quelques secondes ne compte pas. */
+    val isolee: StateFlow<Boolean> = _isolee.asStateFlow()
 
     /** À appeler une fois la classe fille prête. */
     protected fun demarrer() {
@@ -23,6 +31,12 @@ sealed class Seance(val code: String, private val scope: CoroutineScope, private
                 if (fermee) return@launch ouverte.fermer()
                 liaison = ouverte
                 relier(ouverte)
+                guet = scope.launch {
+                    ouverte.joignable.collectLatest { joignable ->
+                        if (!joignable) delay(ISOLEE_MS)
+                        _isolee.value = !joignable
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -41,8 +55,13 @@ sealed class Seance(val code: String, private val scope: CoroutineScope, private
     fun fermer() {
         if (fermee) return
         fermee = true
+        guet?.cancel()
         quitter()
         liaison?.fermer?.invoke()
+    }
+
+    companion object {
+        const val ISOLEE_MS = 15_000L // une coupure de 5 s peut faire manquer la première reprise ; la suivante vient vers 10 s
     }
 }
 

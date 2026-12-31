@@ -58,6 +58,7 @@ import fr.nicolaslinard.esvplive.ecrans.Creation
 import fr.nicolaslinard.esvplive.ecrans.FaceAuGroupe
 import fr.nicolaslinard.esvplive.ecrans.Feuille
 import fr.nicolaslinard.esvplive.ecrans.Lecteur
+import fr.nicolaslinard.esvplive.ecrans.Licences
 import fr.nicolaslinard.esvplive.ecrans.ListeSessions
 import fr.nicolaslinard.esvplive.ecrans.Message
 import fr.nicolaslinard.esvplive.ecrans.Vote
@@ -121,6 +122,7 @@ fun App(m: Modele) {
         when {
             s is SeanceAnimateur -> EcranAnimateur(m, s)
             s is SeanceParticipant -> EcranParticipant(m, s)
+            p == Page.LICENCES -> Licences(m::reculer)
             p == Page.LECTEUR -> Lecteur(m::reculer, { contexte.prevenir(R.string.scan_failed); m.aller(Page.ACCUEIL) }) { lu ->
                 if (Adresses.lire(lu) == Lien.Inconnu) contexte.prevenir(R.string.scan_unknown) else { m.aller(Page.ACCUEIL); m.suivre(Adresses.lire(lu)) }
             }
@@ -155,7 +157,7 @@ private fun EcranAccueil(m: Modele) {
         aide = { feuille = "aide" },
     ))
     when (feuille) {
-        "aide" -> Feuille(R.string.aide, { feuille = null }) { Aide(contexte::ouvrir) }
+        "aide" -> Feuille(R.string.aide, { feuille = null }) { Aide(contexte::ouvrir) { feuille = null; m.aller(Page.LICENCES) } }
         "sessions" -> Feuille(R.string.sessions, { feuille = null }) { ListeSessions(sessions) { feuille = null; m.animer(it) } }
     }
 }
@@ -163,6 +165,7 @@ private fun EcranAccueil(m: Modele) {
 @Composable
 private fun EcranParticipant(m: Modele, s: SeanceParticipant) {
     val e by s.etat.collectAsState()
+    val isolee by s.isolee.collectAsState()
     var lente by remember(s) { mutableStateOf(false) }
     LaunchedEffect(s) { delay(LIAISON_LENTE_MS); lente = true }
     // Un téléphone déjà invité garde de quoi voter sous les yeux pendant une coupure.
@@ -171,7 +174,7 @@ private fun EcranParticipant(m: Modele, s: SeanceParticipant) {
         Statut.RELIE -> null
         Statut.PLEIN -> Message.PLEIN
         Statut.FINIE -> Message.FINIE
-        Statut.RECHERCHE, Statut.ABSENT -> if (invite) null else if (e.echecLiaison) Message.ECHEC else if (lente) Message.LENTE else Message.RECHERCHE
+        Statut.RECHERCHE, Statut.ABSENT -> if (invite) null else if (e.echecLiaison) Message.ECHEC else if (isolee) Message.PANNE else if (lente) Message.LENTE else Message.RECHERCHE
     }
     if (message == null) Vote(e.profil, e.statut, lente, s::voter) else Attente(message, s.code, m::accueil, m::rouvrir)
 }
@@ -181,6 +184,7 @@ private fun EcranAnimateur(m: Modele, s: SeanceAnimateur) {
     val contexte = LocalContext.current
     val e by s.etat.collectAsState()
     val enLigne by m.enLigne.collectAsState()
+    val isolee by s.isolee.collectAsState()
     var montres by rememberSaveable(s.code) { mutableStateOf(false) }
     var reveles by remember(s) { mutableStateOf(false) }
     var feuille by rememberSaveable { mutableStateOf<String?>(null) }
@@ -228,6 +232,7 @@ private fun EcranAnimateur(m: Modele, s: SeanceAnimateur) {
         e.echecSauvegarde -> R.string.alerte_sauvegarde
         !enLigne -> R.string.alerte_reseau
         e.session.complete -> R.string.alerte_complet
+        isolee -> R.string.alerte_relais
         else -> null
     }?.let { stringResource(it) }
 

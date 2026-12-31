@@ -27,4 +27,5 @@ App Android native d'ESVP Live (Kotlin, Jetpack Compose). Elle parle le protocol
 - **Clé d'envoi** : `cle.properties` et `*.jks` ne sont jamais versionnés.
 - **Design** : Rouage, comme le site : `ui/Rouage.kt` dans l'app, `css/rouage.css` dans `pages/`.
 - **Textes** en français et en anglais : `values-fr/` et `values/`.
+- **Licences** : à chaque dépendance ou police ajoutée, retirée ou mise à jour, reporter le changement dans `app/src/main/assets/licences/` (`index.txt` et texte complet) et dans `pages/mentions-legales.html`.
 - **Anonymat** : aucun compte, aucune mesure d'audience, aucune sauvegarde des votes hors de l'appareil. Tout changement se reporte dans `pages/confidentialite.html` et dans la section « Sécurité des données » de Google Play.

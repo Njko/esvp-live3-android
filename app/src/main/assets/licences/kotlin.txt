@@ -1,0 +1,8 @@
+Kotlin Standard Library
+Copyright 2010-2024 JetBrains s.r.o and respective authors and developers
+
+Portions derived from GWT, (C) 2007-08 Google Inc., and from Guava, (C) 2011 The Guava Authors (Apache License 2.0).
+
+Portions derived from ThreeTen backport, Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos (3-clause BSD license).
+
+Portions derived from boost special math functions, Copyright Eric Ford & Hubert Holin 2001 (Boost Software License 1.0).

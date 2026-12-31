@@ -91,8 +91,8 @@
     <string name="creation_appareil">The session stays on this device. You can’t resume it anywhere else.</string>
     <string name="creation_erreur_stockage">The device couldn’t save the session. Free up some space, then try again.</string>
     <string name="sessions">Sessions on this device</string>
-    <string name="alerte_liaison">The link with participants couldn’t start. Check your connection, then reopen the session.</string>
-    <string name="alerte_sauvegarde">Votes are no longer being saved on this device. Export the results before closing the app.</string>
+    <string name="alerte_liaison">Participants aren’t connected. Check your connection and reopen the session.</string>
+    <string name="alerte_sauvegarde">Votes are no longer being saved. Export the results before closing the app.</string>
     <string name="alerte_complet">The session is full: 40 participants. Anyone else won’t be able to vote.</string>
     <string name="alerte_reseau">No internet connection. Votes will come in as soon as it’s back.</string>
     <string name="vote_lente_texte">Check the code %1$s and ask the facilitator whether their session is open. If others can join, switch networks: from Wi-Fi to 4G/5G, or the other way round. The app keeps trying.</string>
@@ -130,4 +130,10 @@
         <item quantity="one">%1$d phone connected</item>
         <item quantity="other">%1$d phones connected</item>
     </plurals>
+    <string name="alerte_relais">No one can join right now. Participants already connected can vote.</string>
+    <string name="vote_panne_titre">You can’t join right now</string>
+    <string name="vote_panne_texte">The service that connects the phones isn’t responding. Check your connection. The app keeps trying on its own.</string>
+    <string name="licences">Licences</string>
+    <string name="licences_texte">ESVP Live is published by Njko under the MIT licence. It includes the software and fonts below. Tap a name to read its licence.</string>
+    <string name="domaine_public">Public domain</string>
 </resources>

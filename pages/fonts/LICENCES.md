@@ -2,4 +2,4 @@ Polices distribuées sous licence SIL Open Font License 1.1 (https://openfontlic
 
 - Big Shoulders Display, The Big Shoulders Project Authors
 - Alegreya Sans, The Alegreya Sans Project Authors (Huerta Tipográfica)
-- IBM Plex Mono, IBM Corp. (nom réservé « Plex »)
+- ESVP Mono : IBM Plex Mono, IBM Corp., réduite aux caractères utiles et renommée, car le nom « Plex » est réservé

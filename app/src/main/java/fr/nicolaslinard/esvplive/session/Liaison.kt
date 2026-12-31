@@ -8,6 +8,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -18,7 +20,11 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Accès aux salles d'une session, avec les mêmes réglages que le site (js/relais.js, js/turn.js). */
-class Liaison(val rejoindre: (String) -> Salle, val reveiller: () -> Unit = {}, val fermer: () -> Unit = {}) {
+class Liaison(
+    val rejoindre: (String) -> Salle, val reveiller: () -> Unit = {}, val fermer: () -> Unit = {},
+    /** Faux quand aucun relais ne répond : personne ne peut entrer, mais les liaisons déjà ouvertes tiennent. */
+    val joignable: StateFlow<Boolean> = MutableStateFlow(true),
+) {
 
     companion object {
         private const val APP_ID = "njko.github.io/esvp-live"
@@ -40,7 +46,7 @@ class Liaison(val rejoindre: (String) -> Salle, val reveiller: () -> Unit = {}, 
         /** Le code sert de mot de passe à la mise en relation. [scope] : un seul fil. */
         suspend fun ouvrir(contexte: Context, code: String, scope: CoroutineScope) =
             Trystero(contexte, APP_ID, code, RELAIS, serveursTurn(), client, scope).let { t ->
-                Liaison({ nom -> t.rejoindre("$code-$nom") }, t::reveiller, t::fermer)
+                Liaison({ nom -> t.rejoindre("$code-$nom") }, t::reveiller, t::fermer, t.joignable)
             }
 
         /** Sans TURN (panne, quota épuisé), la liaison se fait quand même si un chemin direct existe. */

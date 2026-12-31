@@ -2,6 +2,7 @@ package fr.nicolaslinard.esvplive.session
 
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -79,5 +80,23 @@ class SeanceTest {
         porte.complete(Unit)
         advanceTimeBy(100)
         assertEquals(1, fermetures)
+    }
+
+    @Test fun seuleUneLonguePanneDeTousLesRelaisEstSignalee() = runTest {
+        val relais = MutableStateFlow(false)
+        val reseau = LiaisonTest.FauxReseau(backgroundScope)
+        val s = SeanceAnimateur(Session(code, "Atelier", Outil.ESVP), Stockage(dossier.root), backgroundScope) { Liaison(reseau.client(), joignable = relais) }
+        advanceTimeBy(5_000)
+        relais.value = true
+        advanceTimeBy(60_000)
+        assertFalse(s.isolee.value)
+        relais.value = false
+        advanceTimeBy(13_000)
+        assertFalse(s.isolee.value)
+        advanceTimeBy(3_000)
+        assertTrue(s.isolee.value)
+        relais.value = true
+        advanceTimeBy(100)
+        assertFalse(s.isolee.value)
     }
 }

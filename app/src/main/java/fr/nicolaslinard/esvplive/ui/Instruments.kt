@@ -219,8 +219,8 @@ fun Colonnes(mesures: List<Mesure>, reference: Int, modifier: Modifier = Modifie
         for (m in mesures) {
             val part = part(m, reference)
             BoxWithConstraints(Modifier.weight(1f).fillMaxHeight().clearAndSetSemantics { contentDescription = m.lue }) {
-                val taille = min(maxWidth.value * if (grand) .8f else .55f, if (grand) 96f else 40f).coerceAtLeast(12f).dp.enSp()
-                val nom = if (grand) min(maxWidth.value / (mesures.maxOf { it.libelle.length } * .46f), 56f).coerceAtLeast(12f).dp.enSp() else (maxWidth.value * .5f).coerceIn(12f, 24f).dp.enSp()
+                val taille = minOf(maxWidth.value * if (grand) .8f else .55f, if (grand) 96f else 40f, maxHeight.value * .35f).coerceAtLeast(12f).dp.enSp()
+                val nom = if (grand) min(maxWidth.value / (mesures.maxOf { it.libelle.length } * .46f), 56f).coerceAtLeast(12f).dp.enSp() else min(maxWidth.value * .5f, maxHeight.value * .2f).coerceIn(12f, 24f).dp.enSp()
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("${m.nombre}", style = affiche(taille), color = if (m.nombre == 0) Rouage.encreDouce else Rouage.encre)
                     Canvas(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {

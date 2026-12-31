@@ -45,6 +45,7 @@ import fr.nicolaslinard.esvplive.ui.mini
 enum class Message(@param:StringRes val titre: Int, @param:StringRes val texte: Int) {
     RECHERCHE(R.string.vote_recherche_titre, R.string.vote_recherche_texte),
     LENTE(R.string.vote_lente_titre, R.string.vote_lente_texte),
+    PANNE(R.string.vote_panne_titre, R.string.vote_panne_texte),
     PLEIN(R.string.vote_plein_titre, R.string.vote_plein_texte),
     FINIE(R.string.vote_finie_titre, R.string.vote_finie_texte),
     ECHEC(R.string.vote_echec_titre, R.string.vote_echec_texte),
@@ -52,7 +53,7 @@ enum class Message(@param:StringRes val titre: Int, @param:StringRes val texte: 
 
 @Composable
 fun Attente(message: Message, code: String, accueil: () -> Unit, reessayer: () -> Unit) {
-    val cherche = message == Message.RECHERCHE || message == Message.LENTE
+    val cherche = message == Message.RECHERCHE || message == Message.LENTE || message == Message.PANNE
     @Composable
     fun Texte(m: Modifier) = Column(m, Arrangement.spacedBy(12.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         Text(stringResource(message.titre), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = affiche(30.sp, 800), autoSize = MotsEntiers(30.sp), textAlign = TextAlign.Center)

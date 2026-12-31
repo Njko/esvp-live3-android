@@ -41,6 +41,9 @@ import fr.nicolaslinard.esvplive.ui.Pli
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.ThemeAtelier
 import fr.nicolaslinard.esvplive.ui.suivrePli
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 /** adb shell am start -n …/.MaquetteActivity --es ecran animation --es outil humeur --es pli h:400:440 --es langue en */
@@ -52,8 +55,9 @@ class MaquetteActivity : ComponentActivity() {
         e.getStringExtra("langue")?.let { resources.configuration.setLocales(LocaleList.forLanguageTags(it)); @Suppress("DEPRECATION") resources.updateConfiguration(resources.configuration, resources.displayMetrics) }
         val outil = if (e.getStringExtra("outil") == "humeur") Outil.HUMEUR else Outil.ESVP
         val votes = if (outil == Outil.ESVP) "EEEEESSSSSSSSVVVP".map { c -> outil.choix.first { it[0] == c } }
-        else listOf(6, 7, 7, 8, 8, 8, 9, 5, 4, 8, 7, 9, 10, 6, 7, 3, 8).map { "$it" }
-        val fin = System.currentTimeMillis()
+        else listOf(5, 4, 6, 3, 6, 7, 7, 7, 8, 8, 8, 9, 8, 7, 9, 10, 8).map { "$it" }
+        // --es heure 10:00 : pour les captures, l'heure de la barre d'état en mode démonstration.
+        val fin = e.getStringExtra("heure")?.let { LocalTime.parse(it).atDate(LocalDate.now()).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() } ?: System.currentTimeMillis()
         val session = Session("K7PX4M", e.getStringExtra("nom") ?: "Rétrospective d’équipe", outil, participants = votes.map { Inscrit("", "", it) },
             historique = if (outil == Outil.ESVP) emptyList() else votes.indices.map { Changement(fin - (17 - it) * 97_000L, compter(votes.take(it + 1), outil)) })
         val simule = e.getStringExtra("pli")?.split(":")?.let { (sens, a, b) -> Pli(sens[0] == 'v', sens.length > 1, a.toInt().dp, b.toInt().dp) }

@@ -1,0 +1,36 @@
+Trystero|Dan Motzenbecker|MIT|trystero
+WebRTC|The WebRTC project authors|BSD|webrtc
+WebRTC SDK (Android)|WebRTC SDKs, Wandbox LLC, tnoho, Shiguredo Inc.|MIT, Apache 2.0|webrtc-sdk,apache-2.0
+Abseil|The Abseil Authors|Apache 2.0|apache-2.0
+BoringSSL|The BoringSSL Authors, The OpenSSL Project Authors|Apache 2.0|apache-2.0
+CRC32C|The CRC32C Authors|BSD|crc32c
+dav1d|VideoLAN and dav1d authors|BSD|dav1d
+FFT|Mark Olesen|FFT|fft
+fiat-crypto|The fiat-crypto authors|MIT|fiat
+G.711, G.722 (SpanDSP)|Steve Underwood|Domaine public|g711,g722
+JNI Zero|The Chromium Authors|BSD|jni_zero
+libaom|Alliance for Open Media|BSD|libaom
+libc++, libc++abi, libunwind, compiler-rt|LLVM Project|Apache 2.0 + LLVM|llvm
+libsrtp|Cisco Systems, Inc.|BSD|libsrtp
+libvpx|The WebM Project authors|BSD|libvpx
+libyuv|The LibYuv Project Authors|BSD|libyuv
+Ooura FFT|Takuya Ooura|Ooura|ooura
+Opus|Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin…|BSD|opus
+PFFFT|Julien Pommier, UCAR|FFTPACK|pffft
+RNNoise|Jean-Marc Valin, Mozilla, Xiph.Org, Amazon|BSD|rnnoise
+SFrame|Cisco Systems|BSD|sframe
+spl_sqrt_floor|Wilco Dijkstra|Domaine public|spl_sqrt_floor
+zlib|Jean-loup Gailly, Mark Adler|zlib|zlib
+libsecp256k1|Pieter Wuille|MIT|secp256k1
+secp256k1-kmp|ACINQ SAS|Apache 2.0|apache-2.0
+ZXing|ZXing authors, Jeremias Märki, Dietmar Bürkle|Apache 2.0|zxing,apache-2.0
+ZXing Android Embedded|ZXing authors, Journey Mobile|Apache 2.0|apache-2.0
+OkHttp, Okio|Square, Inc.|Apache 2.0|apache-2.0
+Public Suffix List|Mozilla Foundation|MPL 2.0|public-suffix,mpl-2.0
+AndroidX, Jetpack Compose|The Android Open Source Project|Apache 2.0|apache-2.0
+Guava ListenableFuture|The Guava Authors|Apache 2.0|apache-2.0
+JSpecify|The JSpecify Authors|Apache 2.0|apache-2.0
+Kotlin, coroutines, serialization|JetBrains s.r.o.|Apache 2.0, BSD, Boost|kotlin,apache-2.0,threetenbp,boost
+Alegreya Sans|The Alegreya Sans Project Authors|SIL OFL 1.1|alegreya-sans
+Big Shoulders Display|The Big Shoulders Project Authors|SIL OFL 1.1|big-shoulders
+ESVP Mono, tirée de IBM Plex Mono|IBM Corp.|SIL OFL 1.1|ibm-plex-mono

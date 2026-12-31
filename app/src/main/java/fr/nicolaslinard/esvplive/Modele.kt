@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Écrans hors séance. */
-enum class Page { ACCUEIL, LECTEUR, ESVP, HUMEUR }
+enum class Page { ACCUEIL, LECTEUR, ESVP, HUMEUR, LICENCES }
 
 /** Question à poser avant de continuer. */
 sealed interface Demande {

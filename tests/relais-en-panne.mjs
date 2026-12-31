@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { connect } from "node:net";
 import { chromium } from "playwright";
-import { adb, APP, capturer, ecran, langue, lancer, LIAISON_MS, pause, saisir, SITE, toucher, voir } from "./telephone.mjs";
+import { adb, APP, capturer, ecran, langue, lancer, LIAISON_MS, ouvrirLien, pause, saisir, SITE, toucher, voir } from "./telephone.mjs";
 
 if (!/^emulator-/.test(process.env.ESVP_APPAREIL ?? "")) throw new Error("ESVP_APPAREIL doit désigner un émulateur");
+const ALERTE = { fr: /^Personne ne peut entrer pour l’instant/, en: /^No one can join right now/ };
 const RELAIS = /primal|nostr|snort|wellorder|ditto/;
 let refuse = () => false;
 const tunnels = new Map(), vus = new Set();
@@ -59,6 +60,14 @@ try {
   await a.pris(10_000);
   console.log("✓ tous les relais en panne : un participant déjà relié vote encore");
 
+  await voir(ALERTE.fr, 30_000);
+  langue("en");
+  await voir(ALERTE.en, 30_000);
+  capturer("relais-1-panne-en");
+  langue("fr");
+  await voir(ALERTE.fr, 30_000);
+  console.log("✓ tous les relais en panne : l'animateur en est averti, en français et en anglais");
+
   const b = await participant(code);
   await b.page.waitForFunction(() => /répond pas/.test(document.querySelector("h1")?.textContent ?? ""), null, { timeout: 60_000 });
   console.log("✓ tous les relais en panne : un nouveau venu apprend que la session ne répond pas. App :", ecran().map((e) => e.texte).filter(Boolean).join(" | "));
@@ -70,6 +79,36 @@ try {
   await b.pris();
   await voir(/^2 votes\b/i);
   console.log(`✓ relais revenus : il est relié et vote sans rien faire (${Date.now() - t} ms)`);
+  assert(!ecran().some((e) => ALERTE.fr.test(e.texte)), "l'avertissement doit disparaître");
+  console.log("✓ relais revenus : l'avertissement a disparu");
+
+  // Les pauses rendent la main au proxy, qui tourne dans ce processus.
+  // Coupure de quelques secondes, une fois les relais tous retrouvés : rien ne s'affiche.
+  await pause(40_000);
+  panne((h) => RELAIS.test(h));
+  for (const fin = Date.now() + 5000; Date.now() < fin;) { await pause(1000); assert(!ecran().some((e) => ALERTE.fr.test(e.texte)), "avertissement trop rapide"); }
+  panne(() => false);
+  for (const fin = Date.now() + 20_000; Date.now() < fin;) { await pause(1000); assert(!ecran().some((e) => ALERTE.fr.test(e.texte)), "avertissement après une coupure courte"); }
+  console.log("✓ coupure de cinq secondes : aucun avertissement");
+
+  // L'app en participant, sans relais, puis relais revenus.
+  const animateur = await (await navigateur.newContext({ locale: "fr-FR" })).newPage();
+  await animateur.goto(`${SITE}#/esvp`);
+  await animateur.fill("#nom", "Relais du site");
+  await animateur.click("#btn-creer");
+  const codeSite = (await animateur.textContent(".code")).trim();
+  panne((h) => RELAIS.test(h));
+  adb("shell", `am force-stop ${APP}`);
+  ouvrirLien(`${SITE}#/rejoindre/${codeSite}`);
+  await voir(/^Impossible d’entrer pour l’instant$/, 40_000);
+  capturer("relais-2-participant");
+  langue("en");
+  await voir(/^You can’t join right now$/, 40_000);
+  langue("fr");
+  panne(() => false);
+  await toucher(/^Explorateur/, 120_000);
+  await voir(/pris en compte à/i, LIAISON_MS);
+  console.log("✓ l'app en participant : avertie, puis reliée au retour des relais");
 } catch (e) {
   process.exitCode = 1;
   capturer("echec");

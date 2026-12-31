@@ -91,8 +91,8 @@
     <string name="creation_appareil">La session reste sur cet appareil. Vous ne pourrez pas la reprendre ailleurs.</string>
     <string name="creation_erreur_stockage">L’appareil n’a pas pu enregistrer la session. Libérez de la place, puis réessayez.</string>
     <string name="sessions">Sessions de cet appareil</string>
-    <string name="alerte_liaison">La liaison avec les participants n’a pas pu démarrer. Vérifiez votre connexion, puis rouvrez la session.</string>
-    <string name="alerte_sauvegarde">Les votes ne s’enregistrent plus sur cet appareil. Exportez les résultats avant de fermer l’app.</string>
+    <string name="alerte_liaison">Les participants ne sont pas reliés. Vérifiez votre connexion et rouvrez la session.</string>
+    <string name="alerte_sauvegarde">Les votes ne sont plus enregistrés. Exportez les résultats avant de quitter l’app.</string>
     <string name="alerte_complet">La session est complète : 40 participants. Les suivants ne pourront pas voter.</string>
     <string name="alerte_reseau">Pas de connexion à Internet. Les votes arriveront dès son retour.</string>
     <string name="vote_lente_texte">Vérifiez le code %1$s et demandez à l’animateur si sa session est ouverte. Si d’autres y arrivent, changez de réseau : passez du Wi-Fi à la 4G/5G, ou l’inverse. L’app continue d’essayer.</string>
@@ -132,4 +132,10 @@
         <item quantity="many">%1$d téléphones reliés</item>
         <item quantity="other">%1$d téléphones reliés</item>
     </plurals>
+    <string name="alerte_relais">Personne ne peut entrer pour l’instant. Les participants déjà reliés peuvent voter.</string>
+    <string name="vote_panne_titre">Impossible d’entrer pour l’instant</string>
+    <string name="vote_panne_texte">Le service qui met les téléphones en relation ne répond pas. Vérifiez votre connexion. L’app réessaie toute seule.</string>
+    <string name="licences">Licences</string>
+    <string name="licences_texte">ESVP Live est publiée sous licence MIT, par Njko. Elle contient les logiciels et les polices ci-dessous. Touchez un nom pour lire sa licence, en version originale.</string>
+    <string name="domaine_public">Domaine public</string>
 </resources>

@@ -70,7 +70,7 @@ fun ListeSessions(sessions: List<Session>, ouvrir: (String) -> Unit) {
 }
 
 @Composable
-fun Aide(ouvrir: (String) -> Unit) {
+fun Aide(ouvrir: (String) -> Unit, licences: () -> Unit) {
     @Composable
     fun Partie(titre: Int, vararg textes: Int) {
         Text(stringResource(titre), Modifier.padding(top = 8.dp).semantics { heading() }, style = affiche(22.sp))
@@ -95,6 +95,7 @@ fun Aide(ouvrir: (String) -> Unit) {
     }
     Levier(stringResource(R.string.confidentialite), { ouvrir(Adresses.CONFIDENTIALITE) }, Modifier.fillMaxWidth())
     Levier(stringResource(R.string.mentions), { ouvrir(Adresses.MENTIONS) }, Modifier.fillMaxWidth())
+    Levier(stringResource(R.string.licences), licences, Modifier.fillMaxWidth())
     Levier(stringResource(R.string.sources), { ouvrir(Adresses.SOURCES) }, Modifier.fillMaxWidth())
 }
 

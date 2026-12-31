@@ -81,11 +81,12 @@ internal interface Voie {
 }
 
 /** Un relais Nostr, partagé par les salles d'une session. Tout s'exécute dans [scope], à un seul fil. */
-internal class Relais(private val url: String, private val client: OkHttpClient, private val scope: CoroutineScope) : Voie {
+internal class Relais(private val url: String, private val client: OkHttpClient, private val scope: CoroutineScope, private val change: () -> Unit = {}) : Voie {
     private val abonnement = identifiant(64)
     private val sujets = LinkedHashMap<String, Voie.Ecouteur>()
     private var socket: WebSocket? = null
-    private var ouvert = false
+    var ouvert = false
+        private set(value) { if (field != value) { field = value; change() } }
     private var ferme = false
     private var reprise = REPRISE_MS
     private var attente: Job? = null
