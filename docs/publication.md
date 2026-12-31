@@ -24,7 +24,7 @@ La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'ap
 | Prix | Gratuite |
 | Accès à l'app | Toutes les fonctions sont accessibles sans identifiants |
 | Annonces | Non |
-| Classification du contenu | Utilitaire ou productivité. Aucun contenu sensible. Les utilisateurs n'échangent ni texte, ni image |
+| Classification du contenu | « Tous les autres types d'applications », aucun contenu sensible. Partage de contenu entre utilisateurs : oui, car le nom de session saisi par l'animateur s'affiche chez les participants ; limité aux personnes invitées. Résultat : PEGI 3, « Interactivité des utilisateurs » |
 | Public cible | 18 ans et plus : un outil pour le travail |
 | Sécurité des données | Aucune donnée collectée ni partagée. Voir ci-dessous |
 | Identifiant publicitaire | Non |
