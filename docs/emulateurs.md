@@ -74,7 +74,7 @@ L'émulateur Fold n'allume pas ses écrans intérieur et extérieur en même tem
 | `node tests/coupures.mjs` | Mode avion pendant une séance |
 | `node tests/relais-en-panne.mjs` | Relais injoignables, puis revenus |
 | `node tests/quarante.mjs` | 40 participants, le 41e refusé ; charge les relais publics, à lancer rarement |
-| `FormatsTest` | Chaque écran sur quinze formats, en français et en anglais, avec la police à 100, 130 et 200 % |
+| `FormatsTest` | Chaque écran sur dix-neuf formats, en français et en anglais, avec la police à 100, 130 et 200 % |
 
 `FormatsTest` et `coupures.mjs` demandent aussi l'APK de test (`assembleDebugAndroidTest`). Pour `FormatsTest` :
 

@@ -57,14 +57,16 @@ import fr.nicolaslinard.esvplive.ui.LocalPli
 import fr.nicolaslinard.esvplive.ui.Pli
 import fr.nicolaslinard.esvplive.ui.Rouage
 import fr.nicolaslinard.esvplive.ui.ThemeAtelier
+import kotlin.math.abs
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 /**
  * Chaque écran, dans chaque format, en français et en anglais, à plusieurs tailles de police : aucun texte coupé ni
- * recouvert, aucun défilement à la taille normale, cibles d'au moins 48 dp, boutons lisibles par TalkBack.
- * Les textes dessinés dans les instruments (jauge, roue) ne sont pas vus par ce test : les relire sur des captures.
+ * recouvert, aucun défilement à la taille normale, cibles d'au moins 48 dp, boutons lisibles par TalkBack ; aucun
+ * instrument dessiné (roue, jauge, courbe, QR code) sur un texte, un bouton, un autre instrument, une barre système ou le pli.
+ * Les textes dessinés dans les instruments ne sont pas vus par ce test : les relire sur des captures.
  */
 class FormatsTest {
     @get:Rule val regle = createAndroidComposeRule<ComponentActivity>()
@@ -79,6 +81,9 @@ class FormatsTest {
         Format("téléphone", 411, 914), Format("petit", 360, 640), Format("paysage", 914, 411), Format("petit paysage", 640, 360),
         Format("Fold fermé", 374, 841), Format("Fold ouvert", 841, 701, Pli(true, false, 420.dp, 420.dp)),
         Format("Flip ouvert", 411, 960, Pli(false, false, 480.dp, 480.dp)), Format("Flip demi plié", 411, 960, Pli(false, true, 480.dp, 480.dp)),
+        // Posés à demi pliés en paysage : deux volets larges et bas. Pixel Fold, puis un Fold plus petit.
+        Format("Fold demi plié", 883, 851, Pli(false, true, 426.dp, 426.dp)), Format("petit Fold demi plié", 841, 701, Pli(false, true, 350.dp, 350.dp)),
+        Format("Fold en livre", 851, 883, Pli(true, true, 426.dp, 426.dp)), Format("Flip demi plié paysage", 960, 411, Pli(true, true, 480.dp, 480.dp)),
         Format("Flip externe", 380, 360), Format("moitié d'écran", 411, 440),
         Format("tablette", 1280, 800), Format("tablette portrait", 800, 1280),
         Format("clavier", 411, 914, clavier = 300), Format("petit clavier", 360, 640, clavier = 260), Format("paysage clavier", 914, 411, clavier = 200),
@@ -130,7 +135,7 @@ class FormatsTest {
             val c = Cas(e, f, l, police)
             regle.runOnUiThread { cas = c }
             regle.mainClock.advanceTimeBy(3_000)
-            examiner(police).forEach { defauts += "$c : $it" }
+            examiner(police, f, surPli = !e.nom.startsWith("groupe")).forEach { defauts += "$c : $it" }
         }
         defauts.forEach { Log.e("Formats", it) }
         assertTrue("${defauts.size} défaut(s), voir logcat (Formats) :\n${defauts.take(20).joinToString("\n")}", defauts.isEmpty())
@@ -172,10 +177,15 @@ class FormatsTest {
         }
     }
 
-    private fun examiner(police: Float): List<String> {
+    /** Ce qui occupe une place à l'écran. [chemin] : ses ancêtres et lui, pour ne pas comparer un bouton à son icône. */
+    private class Objet(val nom: String, val place: Rect, val chemin: List<Int>, val dessin: Boolean)
+
+    private fun examiner(police: Float, format: Format, surPli: Boolean): List<String> {
         val defauts = mutableListOf<String>()
         val textes = mutableListOf<Pair<String, Rect>>()
-        fun parcourir(n: SemanticsNode, defile: Boolean, pages: Boolean) {
+        val objets = mutableListOf<Objet>()
+        fun parcourir(n: SemanticsNode, defile: Boolean, pages: Boolean, ancetres: List<Int> = emptyList(), dansBouton: Boolean = false) {
+            val chemin = ancetres + n.id
             val complet = Rect(n.positionInRoot, n.size.toSize())
             val visible = n.boundsInRoot
             if (pages && visible.width <= 1f) return // l'autre page
@@ -199,12 +209,30 @@ class FormatsTest {
                 fun parle(x: SemanticsNode): Boolean = x.config.contains(SemanticsProperties.Text) || x.config.contains(SemanticsProperties.ContentDescription) || x.children.any(::parle)
                 if (!parle(n)) defauts += "bouton muet $complet"
             }
-            n.children.forEach { parcourir(it, defile || (vertical != null && vertical.maxValue() > 0f), pages || horizontal != null) }
+            val bouton = n.config.contains(SemanticsActions.OnClick)
+            // Ce qui défile est coupé au bord de son volet : seule compte la partie visible.
+            if (!dansBouton && (dit != null || bouton) && !(defile && visible.isEmpty)) objets += Objet(dit ?: "bouton", if (defile) visible else complet, chemin, texte == null && !bouton)
+            n.children.forEach { parcourir(it, defile || (vertical != null && vertical.maxValue() > 0f), pages || horizontal != null, chemin, dansBouton || bouton) }
         }
         regle.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { parcourir(it, false, false) }
         for (i in textes.indices) for (j in 0 until i) {
             val r = textes[i].second.intersect(textes[j].second)
             if (r.width > 3 * densite && r.height > 3 * densite) defauts += "« ${textes[i].first} » recouvre « ${textes[j].first} » de ${(r.height / densite).toInt()} dp"
+        }
+        // Les instruments sont dessinés : rien ne les coupe s'ils sont plus grands que leur place.
+        val haut = 28 * densite; val bas = (format.hauteur - maxOf(24, format.clavier)) * densite; val jeu = 1.5f * densite
+        for (d in objets.filter { it.dessin }) {
+            // Roue, jauge et QR code sont carrés, hauts d'au moins 64 dp (au-dessous, « 7,1 » ne se lit plus dans la jauge) ; une colonne des résultats, haute et étroite, n'est pas concernée.
+            if (abs(d.place.width - d.place.height) < 2 && d.place.height < 64 * densite) defauts += "« ${d.nom} » trop petit : ${(d.place.height / densite).toInt()} dp"
+            if (d.place.top < haut - jeu || d.place.bottom > bas + jeu) defauts += "« ${d.nom} » dessiné sous une barre système ${d.place}"
+            if (surPli) format.pli?.takeIf { it.demiOuvert }?.let { p ->
+                val (a, b) = if (p.vertical) d.place.left to d.place.right else d.place.top to d.place.bottom
+                if (a < p.debut.value * densite - jeu && b > p.fin.value * densite + jeu) defauts += "« ${d.nom} » dessiné sur le pli"
+            }
+            for (o in objets) if (o !== d && o.chemin.last() !in d.chemin && d.chemin.last() !in o.chemin) {
+                val r = d.place.intersect(o.place)
+                if (r.width > jeu && r.height > jeu) defauts += "« ${d.nom} » dessiné sur « ${o.nom} » : ${(r.width / densite).toInt()} × ${(r.height / densite).toInt()} dp"
+            }
         }
         return defauts.distinct()
     }

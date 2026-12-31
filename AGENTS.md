@@ -13,7 +13,7 @@ App Android native d'ESVP Live (Kotlin, Jetpack Compose). Elle parle le protocol
 | `…/Face.kt` | « Face au groupe » : écran externe d'un pliable, écran branché |
 | `app/src/debug/…/MaquetteActivity.kt` | Affiche un écran avec des données fictives, pour les captures |
 | `pages/` | Site du dépôt, publié tel quel sur GitHub Pages |
-| `app/src/androidTest/…/FormatsTest.kt` | Tous les écrans sur quinze formats, FR et EN, trois tailles de police |
+| `app/src/androidTest/…/FormatsTest.kt` | Tous les écrans sur dix-neuf formats, FR et EN, trois tailles de police |
 | `tests/` | Essais réels, émulateur ↔ site en ligne ; mode d'emploi dans `docs/emulateurs.md` |
 
 ## Règles

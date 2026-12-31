@@ -80,7 +80,7 @@ La clé d'envoi prouve seulement que le fichier vient de vous. Google signe l'ap
 | `telephone/` | Téléphone | 6, en 1080 × 1920 |
 | `tablette-7/` | Tablette 7 pouces | 4, en 1920 × 1080, sur un pliable ouvert |
 | `tablette-10/` | Tablette 10 pouces | 4, en 1920 × 1080 |
-| `pliable/` | Appareils pliables | 5 : écran déplié en 1920 × 1920 (1:1) et 1920 × 1440 (4:3), écran extérieur en 1200 × 1920 (10:16) |
+| `pliable/` | Appareils pliables | 6 : écran déplié ou à demi plié en 1920 × 1920 (1:1), déplié en 1920 × 1440 (4:3), écran extérieur en 1200 × 1920 (10:16) |
 
 Ne pas annoncer l'affichage simultané sur les deux écrans d'un pliable : il n'a pas été essayé sur un vrai appareil.
 

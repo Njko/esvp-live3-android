@@ -71,6 +71,12 @@ private fun DrawScope.ecrire(mesure: TextMeasurer, texte: String, centre: Offset
     drawText(m, couleur, Offset(centre.x - m.size.width / 2f, centre.y - m.size.height / 2f))
 }
 
+/** Le plus grand carré qui tient dans la place donnée. Sans la boîte, une largeur imposée le ferait déborder en hauteur. */
+@Composable
+private fun Cadran(description: String, modifier: Modifier, dessin: DrawScope.() -> Unit) = Box(modifier, Alignment.Center) {
+    Canvas(Modifier.aspectRatio(1f).semantics { contentDescription = description }, dessin)
+}
+
 private fun angle(note: Float) = -135f + 270f * (note - 1) / 9
 
 /**
@@ -86,7 +92,7 @@ fun Manometre(valeur: Double?, affiche: String, description: String, modifier: M
         aiguille.animateTo(angle(valeur.toFloat()), spring(0.42f, 90f))
     }
     val mesure = rememberTextMeasurer()
-    Canvas(modifier.aspectRatio(1f).semantics { contentDescription = description }) {
+    Cadran(description, modifier) {
         val u = size.minDimension / 100
         val c = center
         drawCircle(Rouage.laiton, 46 * u, c, style = Stroke(3 * u))
@@ -130,7 +136,7 @@ fun Roue(votes: Int, relies: Int, legende: String, description: String, modifier
         if (plus) { onde.snapTo(0f); onde.animateTo(1f, tween(900, easing = LinearOutSlowInEasing)) }
     }
     val mesure = rememberTextMeasurer()
-    Canvas(modifier.aspectRatio(1f).semantics { contentDescription = description }) {
+    Cadran(description, modifier) {
         val u = size.minDimension / 100
         val c = center
         if (onde.value < 1f) drawCircle(Rouage.laiton, (40 + 10 * onde.value) * u, c, 1 - onde.value, Stroke(2.5f * u * (1 - onde.value)))
