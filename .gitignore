@@ -10,4 +10,4 @@ cle.properties
 *.jks
 *.keystore
 .kotlin/
-captures/
+/captures/
